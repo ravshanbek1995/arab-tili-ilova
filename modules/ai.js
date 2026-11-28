@@ -47,17 +47,39 @@ function recoverAllKeys() {
   return found;
 }
 
-function setResultBoxStyle(el, isError) {
+function applyResultBoxColor(el) {
   if (!el) return;
+  var txt = (el.textContent || '').trim();
+  if (!txt || /^tekshirilmoqda/i.test(txt)) return;
+
   el.style.display = 'block';
-  if (isError) {
-    el.style.background = '#fef2f2';
-    el.style.color = '#dc2626';
-    el.style.border = '1px solid #fecaca';
+  var isErr = /^xato\b/i.test(txt) || /exceeded|quota|error|invalid|not found|no longer available/i.test(txt);
+
+  if (isErr) {
+    el.style.setProperty('background', '#fef2f2', 'important');
+    el.style.setProperty('background-color', '#fef2f2', 'important');
+    el.style.setProperty('color', '#dc2626', 'important');
+    el.style.setProperty('border', '1px solid #fecaca', 'important');
   } else {
-    el.style.background = '#f0fdf4';
-    el.style.color = '#15803d';
-    el.style.border = '1px solid #bbf7d0';
+    el.style.setProperty('background', '#f0fdf4', 'important');
+    el.style.setProperty('background-color', '#f0fdf4', 'important');
+    el.style.setProperty('color', '#15803d', 'important');
+    el.style.setProperty('border', '1px solid #bbf7d0', 'important');
+  }
+}
+
+function watchResultBox() {
+  var resBox = document.getElementById('aiTestResult');
+  if (!resBox || resBox.dataset.observerAttached) return;
+  resBox.dataset.observerAttached = '1';
+
+  applyResultBoxColor(resBox);
+
+  if (typeof MutationObserver !== 'undefined') {
+    var obs = new MutationObserver(function () {
+      applyResultBoxColor(resBox);
+    });
+    obs.observe(resBox, { childList: true, characterData: true, subtree: true });
   }
 }
 
@@ -138,19 +160,7 @@ function syncAllProvidersUI() {
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
     }
 
-    var testBtn = document.getElementById('testAiBtn');
-    var resBox = document.getElementById('aiTestResult');
-    if (testBtn && resBox && !testBtn.dataset.errorColorBound) {
-      testBtn.dataset.errorColorBound = '1';
-      testBtn.addEventListener('click', function () {
-        setResultBoxStyle(resBox, false);
-        setTimeout(function () {
-          var txt = (resBox.textContent || '').trim();
-          var isErr = /^xato\b/i.test(txt) || /error|invalid|quota|not found|no longer available/i.test(txt);
-          setResultBoxStyle(resBox, isErr);
-        }, 400);
-      });
-    }
+    watchResultBox();
   } catch (e) {}
 }
 
@@ -459,21 +469,4 @@ function injectMediaOCRPanel() {
     document.getElementById('mediaOcrCopy').onclick = function () {
       var outEl = document.getElementById('mediaOcrOutput');
       outEl.select();
-      navigator.clipboard && navigator.clipboard.writeText(outEl.value);
-      document.getElementById('mediaOcrStatus').textContent = 'Nusxa olindi!';
-    };
-  } catch (e) {}
-}
-
-function runInitialSetup() {
-  syncAllProvidersUI();
-  injectMediaOCRPanel();
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', runInitialSetup);
-} else {
-  runInitialSetup();
-}
-
-setTi
+      navigator.clipboard && na
