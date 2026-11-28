@@ -93,17 +93,23 @@ function syncAllProvidersUI() {
 
     if (sel && document.activeElement !== sel) {
       if (!_aiSelectPrepared) {
-        Array.from(sel.options).forEach(function (o) {
-          if (o.value === 'cohere' || /github|gpt-4o|groq|hugging/i.test(o.textContent || '')) {
-            o.textContent = '2. Cohere — Command (bepul)';
+        var desiredOpts = [
+          { value: 'cloudflare', text: 'Cloudflare Workers Ai' },
+          { value: 'gemini', text: 'Google Gemini Ai' },
+          { value: 'cohere', text: 'Cohere Command Ai' },
+          { value: 'openrouter', text: 'OpenRouter Ai' }
+        ];
+        desiredOpts.forEach(function (item) {
+          var existingOpt = sel.querySelector('option[value="' + item.value + '"]');
+          if (existingOpt) {
+            existingOpt.textContent = item.text;
+          } else {
+            var opt = document.createElement('option');
+            opt.value = item.value;
+            opt.textContent = item.text;
+            sel.appendChild(opt);
           }
         });
-        if (!sel.querySelector('option[value="cloudflare"]')) {
-          var opt4 = document.createElement('option');
-          opt4.value = 'cloudflare';
-          opt4.textContent = '4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)';
-          sel.appendChild(opt4);
-        }
         var savedAi = localStorage.getItem('arab_active_ai');
         if (savedAi && sel.querySelector('option[value="' + savedAi + '"]')) {
           sel.value = savedAi;
@@ -137,7 +143,6 @@ function syncAllProvidersUI() {
       if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
     }
 
-    // QIZIL BELGI: Cloudflare Account ID va API Token ni Gemini maydonidan yuqoriga joylashtirish
     var cfWrap = document.getElementById('cfSettingsWrap');
     if (!cfWrap) {
       cfWrap = document.createElement('div');
@@ -145,10 +150,16 @@ function syncAllProvidersUI() {
       cfWrap.style.cssText = 'margin:10px 0 6px;padding:8px 0 4px;';
       cfWrap.innerHTML =
         '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare Account ID:</label>' +
-        '<input type="text" id="cfAccountId" placeholder="32 belgili Account ID..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;font-size:14px;box-sizing:border-box;" />' +
+        '<input type="text" id="cfAccountId" placeholder="32 belgili Account ID..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;font-size:14px;background:#ffffff;color:#0f172a;box-sizing:border-box;" />' +
         '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare API Token:</label>' +
-        '<input type="password" id="cfApiToken" placeholder="Cloudflare Workers AI Token..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;" />';
+        '<input type="password" id="cfApiToken" placeholder="Cloudflare Workers AI Token..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#ffffff;color:#0f172a;box-sizing:border-box;" />';
     }
+
+    var card = document.getElementById('aiSettingsCard');
+    var cohLabel = document.getElementById('cohereKeyLabel');
+    var orLabel = document.getElementById('openrouterKeyLabel');
+    var actionsRow = document.getElementById('aiActionsRow');
+    var resBox = document.getElementById('aiTestResult');
 
     if (gemInp && gemInp.parentElement) {
       var parent = gemInp.parentElement;
@@ -161,12 +172,18 @@ function syncAllProvidersUI() {
       }
     }
 
-    // Oxirida Saqlash, AI ni tekshirish va natija qutisi turishini ta'minlash
-    var card = document.getElementById('aiSettingsCard');
-    var actionsRow = document.getElementById('aiActionsRow');
-    var resBox = document.getElementById('aiTestResult');
-    if (card && actionsRow && actionsRow.parentElement === card) {
-      card.appendChild(actionsRow);
+    if (card) {
+      if (cohLabel && cohInp && cohLabel.parentElement === card && cohInp.parentElement === card) {
+        card.appendChild(cohLabel);
+        card.appendChild(cohInp);
+      }
+      if (orLabel && orInp && orLabel.parentElement === card && orInp.parentElement === card) {
+        card.appendChild(orLabel);
+        card.appendChild(orInp);
+      }
+      if (actionsRow && actionsRow.parentElement === card) {
+        card.appendChild(actionsRow);
+      }
       if (resBox && resBox.parentElement === card) {
         card.appendChild(resBox);
       }
@@ -185,7 +202,6 @@ function syncAllProvidersUI() {
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
     }
 
-    // QORA BELGI: Sozlamalar bo'limida JPG/MP3 paneli chiqmasin
     var ocrBox = document.getElementById('mediaOcrBox');
     if (ocrBox) {
       ocrBox.style.display = isSettingsActive() ? 'none' : 'block';
@@ -468,8 +484,4 @@ function injectMediaOCRPanel() {
         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
           '<input type="file" id="mediaOcrFile" accept="image/*,audio/*,.mp3,.wav,.m4a,.jpg,.jpeg,.png" style="font-size:13px;max-width:210px;" />' +
           '<button type="button" id="mediaOcrBtn" style="background:#15803d;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Matnga o‘girish</button>' +
-          '<button type="button" id="mediaOcrCopy" style="display:none;background:#0369a1;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Nusxa olish</button>' +
-        '</div>' +
-      '</div>' +
-      '<div id="mediaOcrStatus" style="margin-top:6px;font-size:12px;color:#15803d;"></div>' +
-      '<textarea id="mediaOcrOutput" rows="6" placeholder="Natija shu yerda chiqadi (harakatli arabcha matn + tarjima)..." style="display:none;width:100%;margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;line-height:1.7;box-sizing:border-box;direction:auto;"></text
+          '<button type="button" id="mediaOcrCopy" style="display:none;background:#0369a1;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weigh
