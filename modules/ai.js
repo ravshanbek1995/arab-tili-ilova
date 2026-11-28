@@ -1,10 +1,56 @@
+function replaceGitHubWithGroqUI() {
+  // 1. Tanlash ro'yxati (select) ichidagi 2-variantni o'zgartirish
+  document.querySelectorAll('select option').forEach((opt) => {
+    if (/github|gpt-4o/i.test(opt.textContent || '')) {
+      opt.textContent = '2. Groq — Llama 3.3 + Audio (bepul)';
+    }
+  });
+
+  // 2. "GitHub Token:" yozuvini "Groq API kalit:" ga almashtirish
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (/github\s*token/i.test(node.nodeValue)) {
+      node.nodeValue = node.nodeValue.replace(/github\s*token\s*:?/gi, 'Groq API kalit:');
+    } else if (/ai:\s*github/i.test(node.nodeValue)) {
+      node.nodeValue = node.nodeValue.replace(/ai:\s*github.*/gi, 'AI: Groq');
+    }
+  }
+
+  // 3. Input placeholder va atributlarini Groq'ga moslash
+  document.querySelectorAll('input').forEach((inp) => {
+    const meta = `${inp.id} ${inp.name} ${inp.placeholder}`;
+    if (/ghp_|github/i.test(meta)) {
+      inp.placeholder = 'gsk_...';
+    }
+  });
+}
+
+// Sahifa ochilganda va har bir bo'limga o'tilganda avtomatik ishga tushirish
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', replaceGitHubWithGroqUI);
+} else {
+  replaceGitHubWithGroqUI();
+}
+
+const uiObserver = new MutationObserver(() => replaceGitHubWithGroqUI());
+if (document.body) {
+  uiObserver.observe(document.body, { childList: true, subtree: true });
+} else {
+  document.addEventListener('DOMContentLoaded', () => {
+    uiObserver.observe(document.body, { childList: true, subtree: true });
+  });
+}
+
 function getCurrentAISettings() {
+  replaceGitHubWithGroqUI();
+
   const selectEl =
     document.getElementById('activeAISelect') ||
     document.getElementById('aiProvider') ||
     document.querySelector('select[id*="ai" i], select[name*="ai" i]') ||
     Array.from(document.querySelectorAll('select')).find((s) =>
-      /gemini|github|groq|openrouter/i.test(s.textContent || '')
+      /gemini|groq|github|openrouter/i.test(s.textContent || '')
     );
 
   let ai = (typeof state !== 'undefined' && state.activeAI) || 'groq';
@@ -21,7 +67,6 @@ function getCurrentAISettings() {
       combined.includes('groq') ||
       combined.includes('llama') ||
       combined.includes('github') ||
-      combined.includes('gpt') ||
       val === '2'
     ) {
       ai = 'groq';
@@ -43,24 +88,27 @@ function getCurrentAISettings() {
     document.getElementById('groqKey') ||
     document.getElementById('githubKey') ||
     document.getElementById('githubToken') ||
-    inputs.find((i) => /gsk_|groq|ghp_|github_pat|github/i.test(`${i.id} ${i.name} ${i.placeholder}`));
+    inputs.find((i) => /gsk_|groq|github/i.test(`${i.id} ${i.name} ${i.placeholder}`));
   const openrouterInput =
     document.getElementById('openrouterKey') ||
     inputs.find((i) => /sk-or|openrouter/i.test(`${i.id} ${i.name} ${i.placeholder}`));
 
+  const groqVal = (
+    groqInput?.value ||
+    (typeof state !== 'undefined' && (state.keys?.groq || state.keys?.github)) ||
+    ''
+  ).trim();
+
   const keys = {
     gemini: (geminiInput?.value || (typeof state !== 'undefined' && state.keys?.gemini) || '').trim(),
-    groq: (
-      groqInput?.value ||
-      (typeof state !== 'undefined' && (state.keys?.groq || state.keys?.github)) ||
-      ''
-    ).trim(),
+    groq: groqVal,
+    github: groqVal,
     openrouter: (openrouterInput?.value || (typeof state !== 'undefined' && state.keys?.openrouter) || '').trim()
   };
 
   if (typeof state !== 'undefined') {
     state.activeAI = ai;
-    state.keys = { ...(state.keys || {}), ...keys, github: keys.groq };
+    state.keys = { ...(state.keys || {}), ...keys };
   }
 
   return { ai, key: keys[ai] || '' };
@@ -100,25 +148,56 @@ async function callGroq(key, messages) {
         },
         body: JSON.stringify({
           model,
+          messages,
           temperature: 0.3,
-          max_tokens: 1500,
-          messages
+          max_tokens: 2048
         })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error?.message || `Groq xatosi (${res.status})`);
+        throw new Error(data.error?.message || data.message || `HTTP ${res.status}`);
       }
 
       const reply = data.choices?.[0]?.message?.content || '';
-      if (!reply) throw new Error("Groq bo'sh javob qaytardi");
+      if (!reply) throw new Error("Bo'sh javob qaytdi");
       return reply;
     } catch (e) {
       lastErr = new Error(`${model}: ${e.message}`);
     }
   }
   throw lastErr;
+}
+
+async function transcribeAudioWithGroq(audioFile, language = 'ar') {
+  const { key } = getCurrentAISettings();
+  const groqKey =
+    key && key.startsWith('gsk_')
+      ? key
+      : (typeof state !== 'undefined' && (state.keys?.groq || state.keys?.github)) || '';
+
+  if (!groqKey) {
+    throw new Error('Audio matnga o‘girish uchun avval Groq API kalitini kiriting');
+  }
+
+  const formData = new FormData();
+  formData.append('file', audioFile);
+  formData.append('model', 'whisper-large-v3');
+  if (language) formData.append('language', language);
+
+  const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${groqKey}`
+    },
+    body: formData
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error?.message || `Groq Whisper xatosi (${res.status})`);
+  }
+  return data.text || '';
 }
 
 async function callOpenRouter(key, messages) {
@@ -163,4 +242,42 @@ async function callOpenRouter(key, messages) {
   throw lastErr;
 }
 
-async function askAI(prompt,
+async function askAI(prompt, systemPrompt = '') {
+  const { ai, key } = getCurrentAISettings();
+
+  if (!key) {
+    const names = {
+      gemini: 'Gemini API kalit',
+      groq: 'Groq API kalit',
+      openrouter: 'OpenRouter API kalit'
+    };
+    throw new Error(`Avval "${names[ai] || 'API kalit'}" maydonini to'ldiring`);
+  }
+
+  if (ai === 'gemini') {
+    const fullText = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
+    const statusBar = document.getElementById('aiTestResults');
+    const models = ['gemini-3.8-flash', 'gemini-3.8-flash-lite'];
+    const errors = [];
+
+    for (const model of models) {
+      if (statusBar) statusBar.textContent = `Ulanmoqda: ${model}...`;
+      try {
+        return await callGemini(model, key, fullText);
+      } catch (e) {
+        errors.push(`${model}: ${e.message}`);
+      }
+    }
+    throw new Error(errors.join(' | '));
+  }
+
+  const messages = [];
+  if (systemPrompt) messages.push({ role: 'system', content: systemPrompt });
+  messages.push({ role: 'user', content: prompt });
+
+  if (ai === 'groq') {
+    return await callGroq(key, messages);
+  }
+
+  return await callOpenRouter(key, messages);
+}
