@@ -18,15 +18,7 @@ export default async function handler(req, res) {
 
     const { key, token, githubToken, apiKey, messages, model } = body || {};
     const authHeader = req.headers?.authorization?.replace(/^Bearer\s+/i, '');
-    const finalKey = (
-      key ||
-      token ||
-      githubToken ||
-      apiKey ||
-      authHeader ||
-      process.env.GITHUB_TOKEN ||
-      ''
-    ).trim();
+    const finalKey = (key || token || githubToken || apiKey || authHeader || '').trim();
 
     if (!finalKey) {
       return res.status(400).json({ error: { message: 'GitHub Token yuborilmadi' } });
@@ -37,18 +29,17 @@ export default async function handler(req, res) {
         ? messages
         : [{ role: 'user', content: 'Salom' }];
 
-    const targetModel = model
-      ? (model.includes('/') ? model : `openai/${model}`)
-      : 'openai/gpt-4o';
-
     const upstream = await fetch('https://models.github.ai/inference/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${finalKey}`
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${finalKey}`,
+        'User-Agent': 'Arab-Tili-Ilova/1.0',
+        'X-GitHub-Api-Version': '2022-11-28'
       },
       body: JSON.stringify({
-        model: targetModel,
+        model: model || 'openai/gpt-4o',
         messages: safeMessages
       })
     });
@@ -59,7 +50,9 @@ export default async function handler(req, res) {
       data = JSON.parse(text);
     } catch (_) {
       return res.status(502).json({
-        error: { message: `Server javobi (${upstream.status}): ${text.slice(0, 120)}` }
+        error: {
+          message: `GitHub kutilmagan javob qaytardi (${upstream.status}): ${text.trim() || "bo'sh"}. Token ruxsatida "Models: Read-only" yoqilganini tekshiring.`
+        }
       });
     }
 
@@ -77,9 +70,6 @@ export default async function handler(req, res) {
 
     return res.status(200).json(data);
   } catch (err) {
-    const detail = err.cause?.message ? ` (${err.cause.message})` : '';
-    return res.status(500).json({
-      error: { message: `${err.message || 'Server xatosi'}${detail}` }
-    });
+    return res.status(500).json({ error: { message: err.message || 'Server xatosi' } });
   }
 }
