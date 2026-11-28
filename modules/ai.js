@@ -99,8 +99,8 @@ function syncAllProvidersUI() {
           opt4.textContent = '4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)';
           sel.appendChild(opt4);
         }
-        var savedAi = localStorage.getItem('arab_active_ai') || 'cloudflare';
-        if (sel.querySelector('option[value="' + savedAi + '"]')) {
+        var savedAi = localStorage.getItem('arab_active_ai');
+        if (savedAi && sel.querySelector('option[value="' + savedAi + '"]')) {
           sel.value = savedAi;
         }
         _aiSelectPrepared = true;
@@ -132,25 +132,39 @@ function syncAllProvidersUI() {
       if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
     }
 
-    if (orInp && !document.getElementById('cfAccountId')) {
-      var container = orInp.parentElement;
-      var cfWrap = document.createElement('div');
+    var cfWrap = document.getElementById('cfSettingsWrap');
+    if (!cfWrap) {
+      cfWrap = document.createElement('div');
       cfWrap.id = 'cfSettingsWrap';
-      cfWrap.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;';
+      cfWrap.style.cssText = 'margin:10px 0 8px;padding:10px 0;border-top:1px dashed #cbd5e1;border-bottom:1px dashed #cbd5e1;';
       cfWrap.innerHTML =
         '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare Account ID:</label>' +
         '<input type="text" id="cfAccountId" placeholder="32 belgili Account ID..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;box-sizing:border-box;" />' +
         '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare API Token:</label>' +
         '<input type="password" id="cfApiToken" placeholder="Cloudflare Workers AI Token..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" />';
+    }
 
-      container.parentElement.insertBefore(cfWrap, container.nextSibling);
+    if (gemInp && gemInp.parentElement) {
+      var parent = gemInp.parentElement;
+      var gemLabel = Array.from(parent.querySelectorAll('label')).find(function (lbl) {
+        return lbl.htmlFor === gemInp.id || /gemini/i.test(lbl.textContent || '');
+      });
+      var anchor = gemLabel || gemInp;
+      if (anchor.parentElement === parent && anchor.previousElementSibling !== cfWrap) {
+        parent.insertBefore(cfWrap, anchor);
+      }
+    }
 
-      var accEl = document.getElementById('cfAccountId');
-      var tokEl = document.getElementById('cfApiToken');
+    var accEl = document.getElementById('cfAccountId');
+    var tokEl = document.getElementById('cfApiToken');
+    if (accEl && !accEl.dataset.bound) {
       accEl.value = keys.cfAccountId;
-      tokEl.value = keys.cfToken;
-
+      accEl.dataset.bound = '1';
       accEl.addEventListener('input', function () { localStorage.setItem('cf_account_id', accEl.value.trim()); });
+    }
+    if (tokEl && !tokEl.dataset.bound) {
+      tokEl.value = keys.cfToken;
+      tokEl.dataset.bound = '1';
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
     }
 
@@ -408,70 +422,8 @@ async function processMediaWithAI(file) {
   ]);
 }
 
-function injectMediaOCRPanel() {
-  try {
-    if (document.getElementById('mediaOcrBox')) return;
-    var mainArea = document.querySelector('main') || document.body;
-    if (!mainArea) return;
-
-    var box = document.createElement('div');
-    box.id = 'mediaOcrBox';
-    box.style.cssText = 'margin:12px 16px;padding:12px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;font-family:sans-serif;';
-    box.innerHTML =
-      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;">' +
-        '<strong style="color:#166534;font-size:14px;">📷 JPG rasm / 🎧 MP3 audio → Arabcha matn + Harakat</strong>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-          '<input type="file" id="mediaOcrFile" accept="image/*,audio/*,.mp3,.wav,.m4a,.jpg,.jpeg,.png" style="font-size:13px;max-width:210px;" />' +
-          '<button type="button" id="mediaOcrBtn" style="background:#15803d;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Matnga o‘girish</button>' +
-          '<button type="button" id="mediaOcrCopy" style="display:none;background:#0369a1;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Nusxa olish</button>' +
-        '</div>' +
-      '</div>' +
-      '<div id="mediaOcrStatus" style="margin-top:6px;font-size:12px;color:#15803d;"></div>' +
-      '<textarea id="mediaOcrOutput" rows="6" placeholder="Natija shu yerda chiqadi (harakatli arabcha matn + tarjima)..." style="display:none;width:100%;margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;line-height:1.7;box-sizing:border-box;direction:auto;"></textarea>';
-
-    mainArea.insertBefore(box, mainArea.firstChild);
-
-    document.getElementById('mediaOcrBtn').onclick = async function () {
-      var fileInp = document.getElementById('mediaOcrFile');
-      var statusEl = document.getElementById('mediaOcrStatus');
-      var outEl = document.getElementById('mediaOcrOutput');
-      var copyBtn = document.getElementById('mediaOcrCopy');
-
-      if (!fileInp.files || !fileInp.files[0]) {
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = 'Avval JPG rasm yoki MP3 audio faylni tanlang.';
-        return;
-      }
-
-      statusEl.style.color = '#15803d';
-      statusEl.textContent = 'AI faylni o‘qib, harakat va tarjima qo‘ymoqda...';
-      outEl.style.display = 'none';
-      copyBtn.style.display = 'none';
-
-      try {
-        var result = await processMediaWithAI(fileInp.files[0]);
-        outEl.value = result;
-        outEl.style.display = 'block';
-        copyBtn.style.display = 'inline-block';
-        statusEl.textContent = 'Tayyor! Matnni ko‘chirib dars bo‘limlariga qo‘yishingiz mumkin.';
-      } catch (err) {
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = 'Xato: ' + err.message;
-      }
-    };
-
-    document.getElementById('mediaOcrCopy').onclick = function () {
-      var outEl = document.getElementById('mediaOcrOutput');
-      outEl.select();
-      navigator.clipboard && navigator.clipboard.writeText(outEl.value);
-      document.getElementById('mediaOcrStatus').textContent = 'Nusxa olindi!';
-    };
-  } catch (e) {}
-}
-
 function runInitialSetup() {
   syncAllProvidersUI();
-  injectMediaOCRPanel();
 }
 
 if (document.readyState === 'loading') {
