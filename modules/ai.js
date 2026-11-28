@@ -47,6 +47,20 @@ function recoverAllKeys() {
   return found;
 }
 
+function setResultBoxStyle(el, isError) {
+  if (!el) return;
+  el.style.display = 'block';
+  if (isError) {
+    el.style.background = '#fef2f2';
+    el.style.color = '#991b1b';
+    el.style.border = '1px solid #fecaca';
+  } else {
+    el.style.background = '#f0fdf4';
+    el.style.color = '#166534';
+    el.style.border = '1px solid #bbf7d0';
+  }
+}
+
 function syncAllProvidersUI() {
   try {
     var keys = recoverAllKeys();
@@ -123,6 +137,20 @@ function syncAllProvidersUI() {
       accEl.addEventListener('input', function () { localStorage.setItem('cf_account_id', accEl.value.trim()); });
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
     }
+
+    var testBtn = document.getElementById('testAiBtn');
+    var resBox = document.getElementById('aiTestResult');
+    if (testBtn && resBox && !testBtn.dataset.errorColorBound) {
+      testBtn.dataset.errorColorBound = '1';
+      testBtn.addEventListener('click', function () {
+        setResultBoxStyle(resBox, false);
+        setTimeout(function () {
+          var txt = (resBox.textContent || '').trim();
+          var isErr = /^xato\b/i.test(txt) || /error|invalid|quota|not found|no longer available/i.test(txt);
+          setResultBoxStyle(resBox, isErr);
+        }, 400);
+      });
+    }
   } catch (e) {}
 }
 
@@ -187,7 +215,7 @@ async function callCloudflareProxy(payload) {
 }
 
 async function callGeminiParts(key, parts) {
-  var models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  var models = ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
   var lastErr = 'Gemini xatosi';
   for (var i = 0; i < models.length; i++) {
     var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent?key=' + encodeURIComponent(key), {
