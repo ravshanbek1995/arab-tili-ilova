@@ -1,8 +1,8 @@
 (function () {
-  var LESSONS_KEY = 'arab_tl_lessons_v3';
-  var SCORES_KEY = 'arab_tl_scores_v3';
-  var ACTIVE_KEY = 'arab_tl_active_v3';
-  var DB_NAME = 'ArabTiliAudioV3';
+  var LESSONS_KEY = 'arab_tl_lessons_v4';
+  var SCORES_KEY = 'arab_tl_scores_v4';
+  var ACTIVE_KEY = 'arab_tl_active_v4';
+  var DB_NAME = 'ArabTiliAudioV4';
   var STORE_NAME = 'audios';
 
   function openAudioDB() {
@@ -126,16 +126,6 @@
     return JSON.parse(c);
   }
 
-  function parseVocabLines(txt) {
-    return (txt || '').split('\n').map(function (line) {
-      var l = line.trim();
-      if (!l) return null;
-      var p = l.split('|');
-      if (p.length < 2) p = l.split('=');
-      return p.length >= 2 ? { ar: p[0].trim(), uz: p.slice(1).join(' ').trim() } : { ar: l, uz: '' };
-    }).filter(Boolean);
-  }
-
   function renderTinglashSkeleton() {
     var main = document.querySelector('main') || document.body;
     Array.from(main.children).forEach(function (ch) {
@@ -168,7 +158,7 @@
     view.innerHTML =
       '<div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:16px 18px;border-radius:14px;margin-bottom:14px;">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
-          '<div><div style="font-size:12px;opacity:0.9;">Tinglash bo‘limi • Toza skelet</div>' +
+          '<div><div style="font-size:12px;opacity:0.9;">Tinglash bo‘limi • AI Avto-konstruktor</div>' +
           '<h2 style="margin:4px 0 0;font-size:19px;">' + (lesson ? lesson.title : 'Yangi dars yarating') + '</h2></div>' +
           '<div style="background:rgba(255,255,255,0.2);padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px;">' +
             'Ball: <span id="tlSkTotalBadge">' + sum.earned + ' / ' + sum.max + ' ball</span></div>' +
@@ -213,43 +203,41 @@
             '<button type="button" class="tl-sk-speak" data-ar="' + v.ar + '" style="font-size:11px;padding:3px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;">🔊 Tinglash</button>' +
           '</div>';
         }).join('')
-      : '<div style="grid-column:1/-1;font-size:13px;color:#64748b;">Hali lug‘at yuklanmagan.</div>';
-
-    var rawVocab = vocab.map(function (v) { return v.ar + (v.uz ? ' | ' + v.uz : ''); }).join('\n');
+      : '<div style="grid-column:1/-1;font-size:13px;color:#64748b;">Lug‘at sahifasi rasmini (JPG) tanlang — AI so‘zlarni o‘zi kartochka qilib joylaydi.</div>';
 
     var exHtml = exs.length
       ? exs.map(function (ex, i) {
           var pts = saved.parts[i] ? saved.parts[i].earned : 0;
           return renderExerciseCard(ex, i, pts, ex.points || 20);
         }).join('')
-      : '<div style="background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;color:#64748b;font-size:14px;">Hali mashqlar yuklanmagan.</div>';
+      : '<div style="background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;color:#64748b;font-size:14px;">Mashq sahifalari rasmlarini (JPG) tanlang — AI ularni o‘zi interaktiv topshiriq qilib joylaydi.</div>';
 
     return (
+      // 1. LUG'AT (JPG TANLASH BILANOQ AVTO-JOYLASHTIRISH)
       '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;">' +
-        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
-          '<h3 style="margin:0;font-size:15px;color:#0f172a;">1️⃣ Lug‘at (' + vocab.length + ' ta so‘z)</h3>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" id="tlSkToggleVocabView" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;font-size:12px;">Yashirish / Ko‘rsatish</button>' +
-            '<button type="button" id="tlSkToggleVocabEdit" style="padding:5px 10px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">+ Lug‘at yuklash</button>' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+          '<h3 style="margin:0;font-size:15px;color:#0f172a;">1️⃣ Lug‘at (' + vocab.length + ' ta so‘z) — JPG rasmdan avto-yuklash</h3>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<label style="background:#0284c7;color:#fff;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12px;">' +
+              '📷 Lug‘at JPG tanlash<input type="file" id="tlSkVocabAutoImg" accept="image/*" multiple style="display:none;" />' +
+            '</label>' +
+            (vocab.length ? '<button type="button" id="tlSkClearVocabBtn" style="padding:5px 9px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:6px;cursor:pointer;font-size:11px;">Tozalash</button>' : '') +
+            '<button type="button" id="tlSkToggleVocabView" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;font-size:11px;">Yashirish</button>' +
           '</div>' +
         '</div>' +
-        '<div id="tlSkVocabEditor" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;">' +
-          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">' +
-            '<input type="file" id="tlSkVocabImg" accept="image/*" style="font-size:12px;" />' +
-            '<button type="button" id="tlSkExtractVocabBtn" style="background:#0369a1;color:#fff;border:none;padding:5px 11px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">🤖 JPG rasmdan lug‘at olish</button>' +
-          '</div>' +
-          '<textarea id="tlSkVocabText" rows="5" placeholder="arabcha so‘z | o‘zbekcha tarjima" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:8px;font-size:14px;box-sizing:border-box;direction:auto;">' + rawVocab + '</textarea>' +
-          '<button type="button" id="tlSkSaveVocabBtn" style="margin-top:6px;background:#15803d;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px;">Lug‘atni saqlash</button>' +
-        '</div>' +
+        '<div id="tlSkVocabStatus" style="font-size:12px;color:#0369a1;margin-bottom:8px;"></div>' +
         '<div id="tlSkVocabGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;">' + vocabHtml + '</div>' +
       '</div>' +
 
+      // 2. MP3 AUDIO
       '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
           '<h3 style="margin:0;font-size:15px;color:#0f172a;">2️⃣ MP3 audio yuklash</h3>' +
           '<div style="display:flex;align-items:center;gap:8px;">' +
             '<span id="tlSkAudioBadge" style="font-size:12px;color:#64748b;">MP3 yuklanmagan</span>' +
-            '<input type="file" id="tlSkAudioFile" accept="audio/*,.mp3,.wav,.m4a" style="font-size:12px;max-width:200px;" />' +
+            '<label style="background:#0f766e;color:#fff;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12px;">' +
+              '🎧 MP3 tanlash<input type="file" id="tlSkAudioFile" accept="audio/*,.mp3,.wav,.m4a" style="display:none;" />' +
+            '</label>' +
           '</div>' +
         '</div>' +
         '<div id="tlSkAudioPlayerWrap" style="display:none;margin-top:10px;">' +
@@ -263,43 +251,36 @@
         '</div>' +
       '</div>' +
 
+      // 3. AUDIO MATNI (QO'LDA KIRITILADIGAN HOLATDA)
       '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<h3 style="margin:0;font-size:15px;color:#0f172a;">3️⃣ Audio matni</h3>' +
+          '<h3 style="margin:0;font-size:15px;color:#0f172a;">3️⃣ Audio matni (Qo‘lda kiritish va tekshirish)</h3>' +
           '<div style="display:flex;gap:6px;">' +
             '<button type="button" id="tlSkToggleTransView" style="padding:5px 10px;border:1px solid #0284c7;background:#e0f2fe;color:#0369a1;border-radius:6px;font-weight:600;cursor:pointer;font-size:12px;">👁 Ko‘rsatish / Yashirish</button>' +
-            '<button type="button" id="tlSkToggleTransEdit" style="padding:5px 10px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">+ Matn yuklash</button>' +
+            '<button type="button" id="tlSkToggleTransEdit" style="padding:5px 10px;border:none;border-radius:6px;background:#475569;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">✏️ Matn kiritish</button>' +
           '</div>' +
         '</div>' +
         '<div id="tlSkTransRead" style="display:none;margin-top:10px;padding:12px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:8px;font-size:17px;line-height:1.9;white-space:pre-wrap;direction:auto;">' +
-          (lesson.transcript || 'Hali audio matni yuklanmagan.') +
+          (lesson.transcript || 'Hali audio matni kiritilmagan.') +
         '</div>' +
         '<div id="tlSkTransEditor" style="display:none;margin-top:10px;">' +
-          '<textarea id="tlSkTransInput" rows="5" placeholder="Audioning arabcha matnini shu yerga joylashtiring..." style="width:100%;padding:10px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;box-sizing:border-box;direction:auto;">' + (lesson.transcript || '') + '</textarea>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">' +
-            '<button type="button" id="tlSkSaveTransBtn" style="background:#15803d;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px;">Matnni saqlash</button>' +
-            '<button type="button" id="tlSkHarakatTransBtn" style="background:#0369a1;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px;">🤖 Harakat va tarjima qo‘shish</button>' +
-          '</div>' +
+          '<textarea id="tlSkTransInput" rows="5" placeholder="Audioning tayyor matnini shu yerga joylashtiring..." style="width:100%;padding:10px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;box-sizing:border-box;direction:auto;">' + (lesson.transcript || '') + '</textarea>' +
+          '<button type="button" id="tlSkSaveTransBtn" style="margin-top:6px;background:#15803d;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px;">Matnni saqlash</button>' +
         '</div>' +
       '</div>' +
 
+      // 4. MASHQLAR (JPG RASMLARNI TANLASH BILANOQ AI O'ZI O'QIB SKELETGA JOYLAYDI)
       '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<h3 style="margin:0;font-size:15px;color:#0f172a;">4️⃣ Mashqlar (' + exs.length + ' ta)</h3>' +
-          '<button type="button" id="tlSkToggleExBuilder" style="padding:6px 12px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">+ Mashq qo‘shish (JPG / Matn)</button>' +
-        '</div>' +
-        '<div id="tlSkExBuilderBox" style="display:none;margin-top:10px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">' +
-          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">' +
-            '<input type="file" id="tlSkExImgFile" accept="image/*" style="font-size:12px;" />' +
-            '<button type="button" id="tlSkParseExImgBtn" style="background:#15803d;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">🤖 JPG rasmdan mashq yaratish</button>' +
-            '<span id="tlSkExBuildStatus" style="font-size:12px;color:#0369a1;"></span>' +
-          '</div>' +
-          '<textarea id="tlSkExRawText" rows="4" placeholder="Yoki mashq matnini shu yerga yozing..." style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:8px;font-size:14px;box-sizing:border-box;direction:auto;"></textarea>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">' +
-            '<button type="button" id="tlSkParseExTextBtn" style="background:#0369a1;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">🤖 Matndan mashq yaratish</button>' +
-            '<button type="button" id="tlSkAddDictationBtn" style="background:#475569;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">✍️ Diktant qo‘shish</button>' +
+          '<h3 style="margin:0;font-size:15px;color:#0f172a;">4️⃣ Mashqlar (' + exs.length + ' ta) — JPG rasmlardan avto-yasash</h3>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<label style="background:#15803d;color:#fff;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12px;">' +
+              '📷 Mashq JPG tanlash (1 yoki ko‘p)<input type="file" id="tlSkExAutoImg" accept="image/*" multiple style="display:none;" />' +
+            '</label>' +
+            '<button type="button" id="tlSkAddDictationBtn" style="background:#475569;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">✍️ + Diktant</button>' +
           '</div>' +
         '</div>' +
+        '<div id="tlSkExBuildStatus" style="margin-top:6px;font-size:12px;font-weight:600;color:#0369a1;"></div>' +
       '</div>' +
 
       '<div id="tlSkExercisesContainer">' + exHtml + '</div>'
@@ -338,316 +319,4 @@
             }).join('') + '</div>'
         : '';
       body = bank + items.map(function (it, q) {
-        return '<div dir="rtl" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:17px;">' +
-          '<strong>' + (q + 1) + '.</strong><span>' + (it.before || '') + '</span>' +
-          '<input type="text" class="tl-sk-fill-inp-' + idx + '" dir="rtl" placeholder="..." style="padding:5px 10px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;width:150px;text-align:center;" />' +
-          '<span>' + (it.after || '') + '</span></div>';
-      }).join('');
-    } else {
-      body = '<textarea id="tlSkDictInput_' + idx + '" dir="rtl" rows="4" placeholder="Eshitgan yoki tushungan javobingizni shu yerga yozing..." style="width:100%;padding:10px;border:1px solid #94a3b8;border-radius:8px;font-size:18px;line-height:1.8;box-sizing:border-box;"></textarea>';
-    }
-
-    return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;">' +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
-        '<h4 style="margin:0;font-size:15px;color:#0f172a;">' + (idx + 1) + '-mashq: ' + (ex.title || 'Topshiriq') + '</h4>' +
-        '<div style="display:flex;align-items:center;gap:8px;">' +
-          '<span id="tlSkPartBadge_' + idx + '" style="font-size:12px;font-weight:700;color:#15803d;">Ball: ' + pts + '/' + maxPts + '</span>' +
-          '<button type="button" class="tl-sk-del-ex" data-ex-idx="' + idx + '" style="border:none;background:#fee2e2;color:#b91c1c;padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;">O‘chirish</button>' +
-        '</div>' +
-      '</div>' + body +
-      '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-        '<button type="button" class="tl-sk-grade-btn" data-ex-idx="' + idx + '" style="background:#15803d;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">🤖 AI bilan tekshirish va ballni saqlash</button>' +
-        '<span id="tlSkExStatus_' + idx + '" style="font-size:13px;font-weight:600;"></span>' +
-      '</div>' +
-      '<div id="tlSkExFeedback_' + idx + '" style="display:none;margin-top:8px;padding:10px;background:#f8fafc;border-radius:8px;font-size:14px;line-height:1.7;white-space:pre-wrap;"></div>' +
-    '</div>';
-  }
-
-  function bindEvents(view, lesson) {
-    var sel = view.querySelector('#tlSkLessonSelect');
-    if (sel) sel.onchange = function (e) {
-      if (e.target.value) { localStorage.setItem(ACTIVE_KEY, e.target.value); renderTinglashSkeleton(); }
-    };
-
-    var newBtn = view.querySelector('#tlSkNewLessonBtn');
-    if (newBtn) newBtn.onclick = function () {
-      var b = view.querySelector('#tlSkNewBox');
-      b.style.display = b.style.display === 'none' ? 'block' : 'none';
-    };
-
-    var saveNew = view.querySelector('#tlSkCreateSaveBtn');
-    if (saveNew) saveNew.onclick = function () {
-      var title = (view.querySelector('#tlSkNewTitleInput').value || '').trim();
-      if (!title) return;
-      var list = getLessons(), id = 'ls_' + Date.now();
-      list.push({ id: id, title: title, vocab: [], transcript: '', exercises: [] });
-      saveLessons(list);
-      localStorage.setItem(ACTIVE_KEY, id);
-      renderTinglashSkeleton();
-    };
-
-    var scBtn = view.querySelector('#tlSkScoresBtn');
-    if (scBtn) scBtn.onclick = function () {
-      var p = view.querySelector('#tlSkScoresPanel');
-      p.style.display = p.style.display === 'none' ? 'block' : 'none';
-      updateScoreUI(lesson ? lesson.id : '');
-    };
-
-    if (!lesson) return;
-
-    var delBtn = view.querySelector('#tlSkDeleteLessonBtn');
-    if (delBtn) delBtn.onclick = function () {
-      if (!confirm('Darsni o‘chirasizmi?')) return;
-      var list = getLessons().filter(function (x) { return x.id !== lesson.id; });
-      saveLessons(list);
-      localStorage.setItem(ACTIVE_KEY, list[0] ? list[0].id : '');
-      renderTinglashSkeleton();
-    };
-
-    view.querySelectorAll('.tl-sk-speak').forEach(function (b) {
-      b.onclick = function () { speakArabic(b.getAttribute('data-ar')); };
-    });
-
-    view.querySelector('#tlSkToggleVocabView').onclick = function () {
-      var g = view.querySelector('#tlSkVocabGrid');
-      g.style.display = g.style.display === 'none' ? 'grid' : 'none';
-    };
-
-    view.querySelector('#tlSkToggleVocabEdit').onclick = function () {
-      var ed = view.querySelector('#tlSkVocabEditor');
-      ed.style.display = ed.style.display === 'none' ? 'block' : 'none';
-    };
-
-    view.querySelector('#tlSkExtractVocabBtn').onclick = async function () {
-      var f = view.querySelector('#tlSkVocabImg');
-      if (!f.files || !f.files[0]) { alert('Avval lug‘at rasmini tanlang.'); return; }
-      try {
-        var raw = await window.processMediaWithAI(f.files[0]);
-        view.querySelector('#tlSkVocabText').value = await window.askAI(
-          'Quyidagi matndan faqat arabcha so‘zlar va ularning o‘zbekcha tarjimasini ajratib, har bir qatorni "arabcha | o‘zbekcha" shaklida yoz:\n\n' + raw
-        );
-      } catch (e) { alert('Xato: ' + e.message); }
-    };
-
-    view.querySelector('#tlSkSaveVocabBtn').onclick = function () {
-      var list = getLessons();
-      var idx = list.findIndex(function (x) { return x.id === lesson.id; });
-      if (idx !== -1) {
-        list[idx].vocab = parseVocabLines(view.querySelector('#tlSkVocabText').value || '');
-        saveLessons(list);
-      }
-      renderTinglashSkeleton();
-    };
-
-    loadAudioBlob(lesson.id + '__main').then(function (file) {
-      if (!file) return;
-      var a = document.getElementById('tlSkMainAudio');
-      var w = document.getElementById('tlSkAudioPlayerWrap');
-      var b = document.getElementById('tlSkAudioBadge');
-      if (a && w) {
-        a.src = URL.createObjectURL(file);
-        w.style.display = 'block';
-        b.style.color = '#15803d';
-        b.textContent = '✓ Saqlangan (' + (file.name || 'audio.mp3') + ')';
-      }
-    });
-
-    view.querySelector('#tlSkAudioFile').onchange = function (e) {
-      var file = e.target.files && e.target.files[0];
-      if (!file) return;
-      saveAudioBlob(lesson.id + '__main', file).then(function () {
-        var a = document.getElementById('tlSkMainAudio');
-        var w = document.getElementById('tlSkAudioPlayerWrap');
-        var b = document.getElementById('tlSkAudioBadge');
-        a.src = URL.createObjectURL(file);
-        w.style.display = 'block';
-        b.style.color = '#15803d';
-        b.textContent = '✓ Saqlandi (' + file.name + ')';
-      });
-    };
-
-    view.querySelector('#tlSkToggleTransView').onclick = function () {
-      var r = view.querySelector('#tlSkTransRead');
-      r.style.display = r.style.display === 'none' ? 'block' : 'none';
-    };
-
-    view.querySelector('#tlSkToggleTransEdit').onclick = function () {
-      var ed = view.querySelector('#tlSkTransEditor');
-      ed.style.display = ed.style.display === 'none' ? 'block' : 'none';
-    };
-
-    view.querySelector('#tlSkSaveTransBtn').onclick = function () {
-      var list = getLessons();
-      var idx = list.findIndex(function (x) { return x.id === lesson.id; });
-      if (idx !== -1) {
-        list[idx].transcript = view.querySelector('#tlSkTransInput').value || '';
-        saveLessons(list);
-      }
-      renderTinglashSkeleton();
-    };
-
-    view.querySelector('#tlSkHarakatTransBtn').onclick = async function () {
-      var inp = view.querySelector('#tlSkTransInput');
-      if (!inp.value.trim()) { alert('Avval matn kiriting.'); return; }
-      try {
-        inp.value = await window.askAI('Quyidagi arabcha matnga to‘liq harakat (tashkil) qo‘y va pastidan o‘zbekcha tarjimasini yoz:\n\n' + inp.value);
-      } catch (e) { alert('Xato: ' + e.message); }
-    };
-
-    view.querySelector('#tlSkToggleExBuilder').onclick = function () {
-      var b = view.querySelector('#tlSkExBuilderBox');
-      b.style.display = b.style.display === 'none' ? 'block' : 'none';
-    };
-
-    async function buildExFromText(src) {
-      var st = view.querySelector('#tlSkExBuildStatus');
-      st.textContent = 'AI interaktiv mashq tuzmoqda...';
-      var prompt =
-        'Quyidagi arabcha mashq matnini sof JSON formatiga o‘gir (boshqa matn yozma):\n' +
-        '{"title":"Mashq nomi","type":"fill|choice|tf|bank|dictation","points":20,"bank":["soz1"],"items":[{"before":"...","after":"..."},{"q":"...","opts":{"A":"...","B":"...","C":"..."}},{"text":"..."}]}\n\nMatn:\n' + src;
-      var resp = await window.askAI(prompt);
-      var parsed = extractJsonBlock(resp);
-      var list = getLessons();
-      var idx = list.findIndex(function (x) { return x.id === lesson.id; });
-      if (idx !== -1) {
-        list[idx].exercises = (list[idx].exercises || []).concat(Array.isArray(parsed) ? parsed : [parsed]);
-        saveLessons(list);
-      }
-      renderTinglashSkeleton();
-    }
-
-    view.querySelector('#tlSkParseExImgBtn').onclick = async function () {
-      var f = view.querySelector('#tlSkExImgFile');
-      if (!f.files || !f.files[0]) { alert('Avval mashq rasmini tanlang.'); return; }
-      view.querySelector('#tlSkExBuildStatus').textContent = 'Rasm o‘qilmoqda...';
-      try {
-        var txt = await window.processMediaWithAI(f.files[0]);
-        await buildExFromText(txt);
-      } catch (e) { view.querySelector('#tlSkExBuildStatus').textContent = 'Xato: ' + e.message; }
-    };
-
-    view.querySelector('#tlSkParseExTextBtn').onclick = async function () {
-      var raw = (view.querySelector('#tlSkExRawText').value || '').trim();
-      if (!raw) { alert('Avval mashq matnini kiriting.'); return; }
-      try { await buildExFromText(raw); }
-      catch (e) { view.querySelector('#tlSkExBuildStatus').textContent = 'Xato: ' + e.message; }
-    };
-
-    view.querySelector('#tlSkAddDictationBtn').onclick = function () {
-      var list = getLessons();
-      var idx = list.findIndex(function (x) { return x.id === lesson.id; });
-      if (idx !== -1) {
-        list[idx].exercises = (list[idx].exercises || []).concat([{ title: 'اِسْتَمِعْ وَ اكْتُبْ (Diktant)', type: 'dictation', points: 20, items: [] }]);
-        saveLessons(list);
-      }
-      renderTinglashSkeleton();
-    };
-
-    view.querySelectorAll('.tl-sk-bank-btn').forEach(function (b) {
-      b.onclick = function () {
-        var inps = Array.from(view.querySelectorAll('.tl-sk-fill-inp-' + b.getAttribute('data-ex-idx')));
-        var empty = inps.find(function (i) { return !i.value.trim(); });
-        if (empty) empty.value = b.getAttribute('data-word');
-      };
-    });
-
-    view.querySelectorAll('.tl-sk-del-ex').forEach(function (b) {
-      b.onclick = function () {
-        var list = getLessons();
-        var lIdx = list.findIndex(function (x) { return x.id === lesson.id; });
-        if (lIdx !== -1) {
-          list[lIdx].exercises.splice(Number(b.getAttribute('data-ex-idx')), 1);
-          saveLessons(list);
-        }
-        renderTinglashSkeleton();
-      };
-    });
-
-    view.querySelectorAll('.tl-sk-grade-btn').forEach(function (b) {
-      b.onclick = async function () {
-        var exIdx = Number(b.getAttribute('data-ex-idx'));
-        var cur = getLessons().find(function (x) { return x.id === lesson.id; }) || lesson;
-        var ex = cur.exercises[exIdx];
-        if (!ex) return;
-
-        var st = document.getElementById('tlSkExStatus_' + exIdx);
-        var fb = document.getElementById('tlSkExFeedback_' + exIdx);
-        st.style.color = '#0369a1';
-        st.textContent = 'Tekshirilmoqda...';
-
-        var ans = '';
-        if (ex.type === 'choice') {
-          ans = (ex.items || []).map(function (it, q) {
-            var r = view.querySelector('input[name="sk_ch_' + exIdx + '_' + q + '"]:checked');
-            return (q + 1) + ') ' + it.q + ' -> ' + (r ? r.value + ') ' + it.opts[r.value] : 'tanlanmagan');
-          }).join('\n');
-        } else if (ex.type === 'tf') {
-          ans = (ex.items || []).map(function (it, q) {
-            var r = view.querySelector('input[name="sk_tf_' + exIdx + '_' + q + '"]:checked');
-            return (q + 1) + ') ' + (it.text || it.q) + ' -> ' + (r ? (r.value === 'true' ? 'صحيح' : 'خطأ') : 'tanlanmagan');
-          }).join('\n');
-        } else if (ex.type === 'bank' || ex.type === 'fill') {
-          var inps = Array.from(view.querySelectorAll('.tl-sk-fill-inp-' + exIdx));
-          ans = (ex.items || []).map(function (it, q) {
-            return (q + 1) + ') ' + (it.before || '') + ' [' + (inps[q] && inps[q].value ? inps[q].value : 'bo‘sh') + '] ' + (it.after || '');
-          }).join('\n');
-        } else {
-          var d = document.getElementById('tlSkDictInput_' + exIdx);
-          ans = d ? d.value : '';
-        }
-
-        var maxPts = ex.points || 20;
-        try {
-          var reply = await window.askAI(
-            'Arab tili tinglash mashqini bahola. Maksimal ball: ' + maxPts + '.\n' +
-            (cur.transcript ? 'Asl audio matni:\n' + cur.transcript + '\n\n' : '') +
-            'Mashq: ' + (ex.title || '') + '\nJavoblar:\n' + ans +
-            '\n\nO‘zbek tilida qisqa tahlil ber va birinchi qatorda albatta "BALL: X/' + maxPts + '" deb yoz.'
-          );
-          var m = reply.match(/BALL:\s*(\d+)/i);
-          if (m) {
-            var earned = Math.min(maxPts, parseInt(m[1], 10) || 0);
-            saveExerciseScore(lesson.id, exIdx, earned, maxPts);
-            var pb = document.getElementById('tlSkPartBadge_' + exIdx);
-            if (pb) pb.textContent = 'Ball: ' + earned + '/' + maxPts;
-          }
-          st.style.color = '#15803d';
-          st.textContent = reply.split('\n')[0] + ' (Saqlandi)';
-          fb.style.display = 'block';
-          fb.textContent = reply;
-        } catch (e) {
-          st.style.color = '#b91c1c';
-          st.textContent = 'Xato: ' + e.message;
-        }
-      };
-    });
-  }
-
-  function hideTinglash() {
-    var view = document.getElementById('tinglashCustomView');
-    if (view) view.style.display = 'none';
-    var main = document.querySelector('main') || document.body;
-    Array.from(main.children).forEach(function (ch) {
-      if (ch.id !== 'tinglashCustomView') ch.style.display = '';
-    });
-  }
-
-  window.renderTinglashModule = renderTinglashSkeleton;
-
-  setInterval(function () {
-    var txt = document.body ? document.body.innerText : '';
-    var hasPlaceholder = txt.indexOf('Keyingi qadamda bu bo') !== -1;
-    var view = document.getElementById('tinglashCustomView');
-    if (hasPlaceholder && (!view || view.style.display === 'none')) {
-      renderTinglashSkeleton();
-    }
-  }, 400);
-
-  document.addEventListener('click', function (e) {
-    var item = e.target.closest('button, a, li, div');
-    if (!item) return;
-    var txt = (item.textContent || '').trim();
-    if (/4\.\s*Tinglash/i.test(txt)) setTimeout(renderTinglashSkeleton, 60);
-    else if (/(1\.\s*Lug|2\.\s*Tarjima|3\.\s*Mashq|5\.\s*Gapirish|6\.\s*Kitaba|7\.\s*Grammatika|Sozlamalar)/i.test(txt)) hideTinglash();
-  }, true);
-})();
+        return '<div dir="rtl" st
