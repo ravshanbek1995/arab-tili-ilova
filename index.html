@@ -183,7 +183,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflars Ai</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -216,11 +216,9 @@
     </div>
 
     <div id="sec-tinglash" class="section-view">
-      <div id="tinglashLessonHost">
-        <div class="card">
-          <h3>4. Tinglash</h3>
-          <p>Dars yuklanmoqda...</p>
-        </div>
+      <div class="card">
+        <h3>🎧 4. Tinglash</h3>
+        <p>Tanlangan dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
       </div>
     </div>
 
@@ -262,17 +260,13 @@
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="cloudflare" selected>Cloudflars Ai</option>
-          <option value="gemini">Gemini Ai</option>
-          <option value="cohere">Cohere Ai</option>
-          <option value="openrouter">OpenRouter Ai</option>
+          <option value="gemini" selected>1. Google Gemini — 2.5 Flash (bepul)</option>
+          <option value="cohere">2. Cohere — Command (bepul)</option>
+          <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
+          <option value="cloudflare">4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
         </select>
 
-        <label class="field-label" id="cfAccountIdLabel">Cloudflare Account ID:</label>
-        <input type="text" id="cfAccountId" class="field-input" placeholder="32 belgili Account ID..." />
-
-        <label class="field-label" id="cfApiTokenLabel">Cloudflare API Token:</label>
-        <input type="password" id="cfApiToken" class="field-input" placeholder="Cloudflare Workers AI Token..." />
+        <!-- Cloudflare Account ID va API Token shu yerda Gemini ustiga joylashadi -->
 
         <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
@@ -292,5 +286,135 @@
     </div>
   </main>
 
-  <script src="modules/ai.js?v=136"></script>
-  <script src="tinglash/1-dars.js?
+  <script src="modules/ai.js?v=132"></script>
+  <script>
+    var state = {
+      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
+      keys: {
+        gemini: localStorage.getItem('arab_key_gemini') || '',
+        cohere: localStorage.getItem('arab_key_cohere') || '',
+        openrouter: localStorage.getItem('arab_key_openrouter') || ''
+      }
+    };
+
+    function setBoxTone(el, isErr) {
+      if (!el) return;
+      el.style.display = 'block';
+      if (isErr) {
+        el.style.setProperty('background', '#fef2f2', 'important');
+        el.style.setProperty('background-color', '#fef2f2', 'important');
+        el.style.setProperty('color', '#dc2626', 'important');
+        el.style.setProperty('border', '1px solid #fecaca', 'important');
+      } else {
+        el.style.setProperty('background', '#f0fdf4', 'important');
+        el.style.setProperty('background-color', '#f0fdf4', 'important');
+        el.style.setProperty('color', '#15803d', 'important');
+        el.style.setProperty('border', '1px solid #bbf7d0', 'important');
+      }
+    }
+
+    (function initAppShell() {
+      var selAi = document.getElementById('activeAiSelect');
+      if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
+        selAi.value = state.activeAI;
+      }
+      document.getElementById('geminiKey').value = state.keys.gemini;
+      document.getElementById('cohereKey').value = state.keys.cohere;
+      document.getElementById('openrouterKey').value = state.keys.openrouter;
+
+      document.querySelectorAll('.nav-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var tab = btn.getAttribute('data-tab');
+          document.getElementById('pageTitle').textContent = btn.textContent.replace(/^[^\w\d]+/, '').trim();
+          document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
+          var target = document.getElementById('sec-' + tab);
+          if (target) target.classList.add('active');
+        });
+      });
+
+      document.getElementById('lessonSelect').addEventListener('change', function (e) {
+        document.getElementById('selectedLessonLabel').textContent = e.target.value;
+      });
+
+      document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
+        var name = prompt('Yangi dars nomini kiriting (masalan: 4-dars):');
+        if (!name || !name.trim()) return;
+        var opt = document.createElement('option');
+        opt.value = name.trim();
+        opt.textContent = name.trim();
+        var sel = document.getElementById('lessonSelect');
+        sel.appendChild(opt);
+        sel.value = name.trim();
+        document.getElementById('selectedLessonLabel').textContent = name.trim();
+      });
+
+      document.getElementById('saveKeysBtn').addEventListener('click', function () {
+        var aiVal = document.getElementById('activeAiSelect').value;
+        var gVal = document.getElementById('geminiKey').value.trim();
+        var cVal = document.getElementById('cohereKey').value.trim();
+        var oVal = document.getElementById('openrouterKey').value.trim();
+
+        localStorage.setItem('arab_active_ai', aiVal);
+        localStorage.setItem('arab_key_gemini', gVal);
+        localStorage.setItem('arab_key_cohere', cVal);
+        localStorage.setItem('arab_key_openrouter', oVal);
+
+        var cfAccEl = document.getElementById('cfAccountId');
+        var cfTokEl = document.getElementById('cfApiToken');
+        if (cfAccEl) localStorage.setItem('cf_account_id', cfAccEl.value.trim());
+        if (cfTokEl) localStorage.setItem('cf_api_token', cfTokEl.value.trim());
+
+        state.activeAI = aiVal;
+        state.keys.gemini = gVal;
+        state.keys.cohere = cVal;
+        state.keys.openrouter = oVal;
+
+        var res = document.getElementById('aiTestResult');
+        setBoxTone(res, false);
+        res.textContent = 'Sozlamalar saqlandi!';
+      });
+
+      document.getElementById('testAiBtn').addEventListener('click', async function () {
+        var res = document.getElementById('aiTestResult');
+        setBoxTone(res, false);
+        res.textContent = 'Tekshirilmoqda...';
+        try {
+          var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
+          setBoxTone(res, false);
+          res.textContent = ans;
+        } catch (err) {
+          setBoxTone(res, true);
+          res.textContent = 'Xato: ' + (err && err.message ? err.message : String(err));
+        }
+      });
+
+      async function bindQuickAI(btnId, inputId, outId, instruction) {
+        var btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', async function () {
+          var val = (document.getElementById(inputId).value || '').trim();
+          var out = document.getElementById(outId);
+          if (!val) { out.style.color = '#dc2626'; out.textContent = 'Avval matn kiriting.'; return; }
+          out.style.color = '#15803d';
+          out.textContent = 'AI tahlil qilmoqda...';
+          try {
+            out.style.color = '#15803d';
+            out.textContent = await window.askAI(instruction + '\n\n' + val);
+          } catch (e) {
+            out.style.color = '#dc2626';
+            out.textContent = 'Xato: ' + (e && e.message ? e.message : String(e));
+          }
+        });
+      }
+
+      bindQuickAI('checkTransBtn', 'transWorkText', 'transFeedback', 'Quyidagi arabcha matn va tarjimani tekshir, xatolarini tuzatib to‘liq harakatli matn va aniq o‘zbekcha tarjimasini ber:');
+      bindQuickAI('checkExBtn', 'exWorkText', 'exFeedback', 'Quyidagi arab tili mashqi javoblarini tekshir va 100 ballik tizimda bahola:');
+      bindQuickAI('checkSpeakBtn', 'speakWorkText', 'speakFeedback', 'Talabaning arabcha gapirish javobini tekshir, grammatik xatolarini tuzat va davom etish uchun 1 ta savol ber:');
+      bindQuickAI('checkWriteBtn', 'writeWorkText', 'writeFeedback', 'Quyidagi arabcha yozma ishni tekshir, barcha so‘zlarga harakat qo‘y va 100 ballik tizimda bahola:');
+      bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
+    })();
+  </script>
+</body>
+</html>
