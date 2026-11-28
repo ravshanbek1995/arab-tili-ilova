@@ -379,7 +379,7 @@ window.processMediaWithAI = processMediaWithAI;
 
 (function () {
   var s = document.createElement('script');
-  s.src = 'modules/tinglash.js?v=4';
+  s.src = 'modules/tinglash.js?v=' + Date.now();
   (document.head || document.documentElement).appendChild(s);
 
   setInterval(function () {
