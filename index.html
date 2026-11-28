@@ -216,10 +216,7 @@
     </div>
 
     <div id="sec-tinglash" class="section-view">
-      <div class="card">
-        <h3>🎧 4. Tinglash</h3>
-        <p>Tanlangan dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
-      </div>
+      <div id="tinglashLessonHost"></div>
     </div>
 
     <div id="sec-gapirish" class="section-view">
@@ -294,7 +291,8 @@
     </div>
   </main>
 
-  <script src="modules/ai.js?v=135"></script>
+  <script src="modules/ai.js?v=136"></script>
+  <script src="tinglash/1-dars.js?v=1"></script>
   <script>
     var AI_BADGE_LABELS = {
       cloudflare: 'AI: Cloudflars Ai',
@@ -337,6 +335,15 @@
     }
 
     (function initAppShell() {
+      function refreshTinglashView() {
+        var host = document.getElementById('tinglashLessonHost');
+        var selLesson = document.getElementById('lessonSelect');
+        var curLesson = selLesson ? selLesson.value : '1-dars';
+        if (host && typeof window.renderTinglashLesson === 'function') {
+          window.renderTinglashLesson(curLesson, host);
+        }
+      }
+
       var selAi = document.getElementById('activeAiSelect');
       if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
         selAi.value = state.activeAI;
@@ -364,11 +371,12 @@
           document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
           var target = document.getElementById('sec-' + tab);
           if (target) target.classList.add('active');
+          if (tab === 'tinglash') refreshTinglashView();
         });
       });
 
-      document.getElementById('lessonSelect').addEventListener('change', function (e) {
-        document.getElementById('selectedLessonLabel').textContent = e.target.value;
+      document.getElementById('lessonSelect').addEventListener('change', function () {
+        refreshTinglashView();
       });
 
       document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
@@ -380,8 +388,10 @@
         var sel = document.getElementById('lessonSelect');
         sel.appendChild(opt);
         sel.value = name.trim();
-        document.getElementById('selectedLessonLabel').textContent = name.trim();
+        refreshTinglashView();
       });
+
+      refreshTinglashView();
 
       document.getElementById('saveKeysBtn').addEventListener('click', function () {
         var aiVal = document.getElementById('activeAiSelect').value;
