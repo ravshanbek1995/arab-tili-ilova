@@ -181,7 +181,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">4. Tinglash</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Gemini</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -261,85 +261,37 @@
           <option value="gemini">1. Google Gemini — 2.5 Flash (bepul)</option>
           <option value="cohere">2. Cohere — Command (bepul)</option>
           <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
+          <option value="cloudflare" selected>4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
         </select>
 
         <label class="field-label">Gemini API kalit:</label>
-        <input type="text" id="geminiKey" class="field-input" placeholder="AIza..." />
+        <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
 
         <label class="field-label">Cohere API kalit:</label>
-        <input type="text" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
+        <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
 
         <label class="field-label">OpenRouter API kalit:</label>
-        <input type="text" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
+        <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
 
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
           <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
           <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
         </div>
-        <div id="aiTestResult" style="margin-top:12px;padding:10px;border-radius:8px;background:#f0fdf4;color:#166534;display:none;font-weight:600;white-space:pre-wrap;"></div>
+        <div id="aiTestResult" style="margin-top:12px;padding:10px;border-radius:8px;background:#f0fdf4;color:#15803d;display:none;font-weight:600;white-space:pre-wrap;"></div>
       </div>
     </div>
   </main>
 
   <script>
-    var state = {
-      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
-      keys: {
-        gemini: localStorage.getItem('arab_key_gemini') || '',
-        cohere: localStorage.getItem('arab_key_cohere') || '',
-        openrouter: localStorage.getItem('arab_key_openrouter') || ''
-      }
-    };
-
-    function deepFindKeys() {
-      var found = {
-        gemini: state.keys.gemini || '',
-        cohere: state.keys.cohere || '',
-        openrouter: state.keys.openrouter || '',
-        active: localStorage.getItem('arab_active_ai') || ''
-      };
-
-      function scanValue(val, keyHint) {
-        if (!val) return;
-        if (typeof val === 'string') {
-          var s = val.trim().replace(/^"|"$/g, '');
-          if (!found.gemini && /^AIza[0-9A-Za-z\-_]{15,}$/.test(s)) found.gemini = s;
-          else if (!found.openrouter && /^sk-or-[0-9A-Za-z\-_]{15,}$/.test(s)) found.openrouter = s;
-          else if (!found.cohere && s.length >= 25 && s.length <= 60 && /^[A-Za-z0-9\-_]+$/.test(s) && !/^(AIza|sk-|cfut_|gsk_|ghp_|e99cebbde4f53e5e1c626b185c06fea8)/.test(s)) {
-            found.cohere = s;
-          }
-          if (s.startsWith('{') || s.startsWith('[')) {
-            try { scanValue(JSON.parse(s), keyHint); } catch (e) {}
-          }
-        } else if (typeof val === 'object') {
-          Object.keys(val).forEach(function (k) {
-            if (!found.active && /activeai|provider/i.test(k) && typeof val[k] === 'string') {
-              found.active = val[k];
-            }
-            scanValue(val[k], k);
-          });
-        }
-      }
-
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k) scanValue(localStorage.getItem(k), k);
-      }
-
-      if (found.gemini) localStorage.setItem('arab_key_gemini', found.gemini);
-      if (found.cohere) localStorage.setItem('arab_key_cohere', found.cohere);
-      if (found.openrouter) localStorage.setItem('arab_key_openrouter', found.openrouter);
-      return found;
-    }
+    var state = { activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare', keys: {} };
 
     (function initAppShell() {
-      var k = deepFindKeys();
-      state.activeAI = k.active || 'gemini';
-      state.keys = { gemini: k.gemini, cohere: k.cohere, openrouter: k.openrouter };
-
-      document.getElementById('geminiKey').value = k.gemini;
-      document.getElementById('cohereKey').value = k.cohere;
-      document.getElementById('openrouterKey').value = k.openrouter;
+      var g = localStorage.getItem('arab_key_gemini') || '';
+      var c = localStorage.getItem('arab_key_cohere') || '';
+      var o = localStorage.getItem('arab_key_openrouter') || '';
+      document.getElementById('geminiKey').value = g;
+      document.getElementById('cohereKey').value = c;
+      document.getElementById('openrouterKey').value = o;
       document.getElementById('activeAiSelect').value = state.activeAI;
 
       document.querySelectorAll('.nav-item').forEach(function (btn) {
@@ -371,32 +323,31 @@
       });
 
       document.getElementById('saveKeysBtn').addEventListener('click', function () {
-        var aiVal = document.getElementById('activeAiSelect').value;
-        var gVal = document.getElementById('geminiKey').value.trim();
-        var cVal = document.getElementById('cohereKey').value.trim();
-        var oVal = document.getElementById('openrouterKey').value.trim();
-
-        localStorage.setItem('arab_active_ai', aiVal);
-        localStorage.setItem('arab_key_gemini', gVal);
-        localStorage.setItem('arab_key_cohere', cVal);
-        localStorage.setItem('arab_key_openrouter', oVal);
-
-        state.activeAI = aiVal;
-        state.keys = { gemini: gVal, cohere: cVal, openrouter: oVal };
-
+        localStorage.setItem('arab_active_ai', document.getElementById('activeAiSelect').value);
+        localStorage.setItem('arab_key_gemini', document.getElementById('geminiKey').value.trim());
+        localStorage.setItem('arab_key_cohere', document.getElementById('cohereKey').value.trim());
+        localStorage.setItem('arab_key_openrouter', document.getElementById('openrouterKey').value.trim());
         var res = document.getElementById('aiTestResult');
         res.style.display = 'block';
+        res.style.background = '#f0fdf4';
+        res.style.color = '#15803d';
         res.textContent = 'Sozlamalar saqlandi!';
       });
 
       document.getElementById('testAiBtn').addEventListener('click', async function () {
         var res = document.getElementById('aiTestResult');
         res.style.display = 'block';
+        res.style.background = '#f0fdf4';
+        res.style.color = '#15803d';
         res.textContent = 'Tekshirilmoqda...';
         try {
           var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
+          res.style.background = '#f0fdf4';
+          res.style.color = '#15803d';
           res.textContent = ans;
         } catch (err) {
+          res.style.background = '#fef2f2';
+          res.style.color = '#dc2626';
           res.textContent = 'Xato: ' + err.message;
         }
       });
@@ -407,11 +358,14 @@
         btn.addEventListener('click', async function () {
           var val = (document.getElementById(inputId).value || '').trim();
           var out = document.getElementById(outId);
-          if (!val) { out.textContent = 'Avval matn kiriting.'; return; }
+          if (!val) { out.style.color = '#dc2626'; out.textContent = 'Avval matn kiriting.'; return; }
+          out.style.color = '#15803d';
           out.textContent = 'AI tahlil qilmoqda...';
           try {
+            out.style.color = '#15803d';
             out.textContent = await window.askAI(instruction + '\n\n' + val);
           } catch (e) {
+            out.style.color = '#dc2626';
             out.textContent = 'Xato: ' + e.message;
           }
         });
@@ -424,6 +378,6 @@
       bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
     })();
   </script>
-  <script src="modules/ai.js?v=113"></script>
+  <script src="modules/ai.js?v=120"></script>
 </body>
 </html>
