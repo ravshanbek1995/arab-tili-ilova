@@ -292,7 +292,7 @@ async function callCloudflareProxy(payload) {
 }
 
 async function callGeminiParts(key, parts) {
-  var errors = [];
+  var lines = [];
   for (var i = 0; i < GEMINI_TEST_MODELS.length; i++) {
     var modelName = GEMINI_TEST_MODELS[i];
     var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent?key=' + encodeURIComponent(key), {
@@ -302,12 +302,12 @@ async function callGeminiParts(key, parts) {
     });
     var d = await r.json();
     if (r.ok && d.candidates && d.candidates[0] && d.candidates[0].content) {
-      return d.candidates[0].content.parts[0].text;
+      return modelName + ': ' + d.candidates[0].content.parts[0].text;
     }
     var msg = (d.error && d.error.message) || ('HTTP ' + r.status);
-    errors.push(modelName + ': ' + msg);
+    lines.push(modelName + ': ' + msg);
   }
-  throw new Error(errors.join(' | '));
+  throw new Error(lines.join('\n\n'));
 }
 
 async function askAI(prompt, systemPrompt) {
