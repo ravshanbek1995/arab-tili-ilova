@@ -33,10 +33,9 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/vnd.github+json',
+        'Accept': 'application/json',
         'Authorization': `Bearer ${finalKey}`,
-        'User-Agent': 'Arab-Tili-Ilova/1.0',
-        'X-GitHub-Api-Version': '2022-11-28'
+        'User-Agent': 'Arab-Tili-Ilova/1.0'
       },
       body: JSON.stringify({
         model: model || 'openai/gpt-4o',
@@ -51,7 +50,7 @@ export default async function handler(req, res) {
     } catch (_) {
       return res.status(502).json({
         error: {
-          message: `GitHub kutilmagan javob qaytardi (${upstream.status}): ${text.trim() || "bo'sh"}. Token ruxsatida "Models: Read-only" yoqilganini tekshiring.`
+          message: `GitHub javobi (${upstream.status}): ${text.trim() || "bo'sh"}`
         }
       });
     }
