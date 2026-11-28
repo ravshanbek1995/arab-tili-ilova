@@ -114,7 +114,6 @@
       font-size: 13px;
       color: #475569;
       margin: 10px 0 4px;
-      font-weight: 600;
     }
     .field-input {
       width: 100%;
@@ -142,16 +141,6 @@
       font-weight: 600;
       cursor: pointer;
       font-size: 14px;
-    }
-    .btn-muted {
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 13px;
     }
     .section-view { display: none; }
     .section-view.active { display: block; }
@@ -266,54 +255,47 @@
 
     <div id="sec-sozlamalar" class="section-view">
       <div class="card">
-        <h3 style="margin-top:0;">Bepul AI ulanishlari (4 ta kalit)</h3>
+        <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
           <option value="gemini">1. Google Gemini — 2.5 Flash (bepul)</option>
           <option value="cohere">2. Cohere — Command (bepul)</option>
           <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
-          <option value="cloudflare">4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
         </select>
 
-        <label class="field-label">1. Gemini API kalit:</label>
+        <label class="field-label">Gemini API kalit:</label>
         <input type="text" id="geminiKey" class="field-input" placeholder="AIza..." />
 
-        <label class="field-label">2. Cohere API kalit:</label>
+        <label class="field-label">Cohere API kalit:</label>
         <input type="text" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
 
-        <label class="field-label">3. OpenRouter API kalit:</label>
+        <label class="field-label">OpenRouter API kalit:</label>
         <input type="text" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
-
-        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;">
-          <label class="field-label">4. Cloudflare Account ID:</label>
-          <input type="text" id="cfAccountId" class="field-input" placeholder="32 belgili Account ID..." />
-
-          <label class="field-label">4. Cloudflare API Token:</label>
-          <input type="text" id="cfApiToken" class="field-input" placeholder="cfut_..." />
-        </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
           <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
           <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
-          <button type="button" class="btn-muted" id="dumpStorageBtn">🔍 Xotiradagi yozuvlarni ko‘rish</button>
         </div>
-        <div id="aiTestResult" style="margin-top:12px;padding:10px;border-radius:8px;background:#f0fdf4;color:#166534;display:none;font-weight:600;white-space:pre-wrap;word-break:break-all;"></div>
+        <div id="aiTestResult" style="margin-top:12px;padding:10px;border-radius:8px;background:#f0fdf4;color:#166534;display:none;font-weight:600;white-space:pre-wrap;"></div>
       </div>
     </div>
   </main>
 
   <script>
-    var DEFAULT_CF_ACC = 'e99cebbde4f53e5e1c626b185c06fea8';
-    var DEFAULT_CF_TOK = 'cfut_j8HnwzRI4Gbtj3Sz9bR0iuw3Ftj6b3kuBl1sXP0c32acb92a';
-    var state = { activeAI: 'gemini', keys: {} };
+    var state = {
+      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
+      keys: {
+        gemini: localStorage.getItem('arab_key_gemini') || '',
+        cohere: localStorage.getItem('arab_key_cohere') || '',
+        openrouter: localStorage.getItem('arab_key_openrouter') || ''
+      }
+    };
 
     function deepFindKeys() {
       var found = {
-        gemini: localStorage.getItem('arab_key_gemini') || '',
-        cohere: localStorage.getItem('arab_key_cohere') || '',
-        openrouter: localStorage.getItem('arab_key_openrouter') || '',
-        cfAccountId: localStorage.getItem('cf_account_id') || DEFAULT_CF_ACC,
-        cfToken: localStorage.getItem('cf_api_token') || DEFAULT_CF_TOK,
+        gemini: state.keys.gemini || '',
+        cohere: state.keys.cohere || '',
+        openrouter: state.keys.openrouter || '',
         active: localStorage.getItem('arab_active_ai') || ''
       };
 
@@ -347,21 +329,17 @@
       if (found.gemini) localStorage.setItem('arab_key_gemini', found.gemini);
       if (found.cohere) localStorage.setItem('arab_key_cohere', found.cohere);
       if (found.openrouter) localStorage.setItem('arab_key_openrouter', found.openrouter);
-      if (found.cfAccountId) localStorage.setItem('cf_account_id', found.cfAccountId);
-      if (found.cfToken) localStorage.setItem('cf_api_token', found.cfToken);
       return found;
     }
 
     (function initAppShell() {
       var k = deepFindKeys();
       state.activeAI = k.active || 'gemini';
-      state.keys = k;
+      state.keys = { gemini: k.gemini, cohere: k.cohere, openrouter: k.openrouter };
 
       document.getElementById('geminiKey').value = k.gemini;
       document.getElementById('cohereKey').value = k.cohere;
       document.getElementById('openrouterKey').value = k.openrouter;
-      document.getElementById('cfAccountId').value = k.cfAccountId;
-      document.getElementById('cfApiToken').value = k.cfToken;
       document.getElementById('activeAiSelect').value = state.activeAI;
 
       document.querySelectorAll('.nav-item').forEach(function (btn) {
@@ -397,33 +375,18 @@
         var gVal = document.getElementById('geminiKey').value.trim();
         var cVal = document.getElementById('cohereKey').value.trim();
         var oVal = document.getElementById('openrouterKey').value.trim();
-        var cfAcc = document.getElementById('cfAccountId').value.trim();
-        var cfTok = document.getElementById('cfApiToken').value.trim();
 
         localStorage.setItem('arab_active_ai', aiVal);
         localStorage.setItem('arab_key_gemini', gVal);
         localStorage.setItem('arab_key_cohere', cVal);
         localStorage.setItem('arab_key_openrouter', oVal);
-        localStorage.setItem('cf_account_id', cfAcc);
-        localStorage.setItem('cf_api_token', cfTok);
 
         state.activeAI = aiVal;
-        state.keys = { gemini: gVal, cohere: cVal, openrouter: oVal, cfAccountId: cfAcc, cfToken: cfTok };
+        state.keys = { gemini: gVal, cohere: cVal, openrouter: oVal };
 
         var res = document.getElementById('aiTestResult');
         res.style.display = 'block';
-        res.textContent = 'Barcha 4 ta AI sozlamalari va kalitlar saqlandi!';
-      });
-
-      document.getElementById('dumpStorageBtn').addEventListener('click', function () {
-        var res = document.getElementById('aiTestResult');
-        res.style.display = 'block';
-        var lines = [];
-        for (var i = 0; i < localStorage.length; i++) {
-          var key = localStorage.key(i);
-          lines.push(key + ' = ' + localStorage.getItem(key));
-        }
-        res.textContent = lines.length ? lines.join('\n\n') : 'Brauzer xotirasi (localStorage) bo‘sh.';
+        res.textContent = 'Sozlamalar saqlandi!';
       });
 
       document.getElementById('testAiBtn').addEventListener('click', async function () {
@@ -461,6 +424,6 @@
       bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
     })();
   </script>
-  <script src="modules/ai.js?v=107"></script>
+  <script src="modules/ai.js?v=108"></script>
 </body>
 </html>
