@@ -376,11 +376,11 @@ setInterval(function () {
 
 window.askAI = askAI;
 window.processMediaWithAI = processMediaWithAI;
-// Tinglash modulini yuklash va AI belgisini tuzatish
+
 (function () {
   var s = document.createElement('script');
-  s.src = 'modules/tinglash.js?v=3';
-  document.head.appendChild(s);
+  s.src = 'modules/tinglash.js?v=4';
+  (document.head || document.documentElement).appendChild(s);
 
   setInterval(function () {
     document.querySelectorAll('span, div, button').forEach(function (el) {
@@ -390,4 +390,3 @@ window.processMediaWithAI = processMediaWithAI;
     });
   }, 700);
 })();
-
