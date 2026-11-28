@@ -1,18 +1,149 @@
 var DEFAULT_CF_ACCOUNT = 'e99cebbde4f53e5e1c626b185c06fea8';
 var DEFAULT_CF_TOKEN = 'cfut_j8HnwzRI4Gbtj3Sz9bR0iuw3Ftj6b3kuBl1sXP0c32acb92a';
 
-function getAllSavedKeys() {
-  var gEl = document.getElementById('geminiKey');
-  var cEl = document.getElementById('cohereKey');
-  var oEl = document.getElementById('openrouterKey');
-  var cfAccEl = document.getElementById('cfAccountId');
-  var cfTokEl = document.getElementById('cfApiToken');
+function recoverAllKeys() {
+  var found = {
+    gemini: localStorage.getItem('arab_key_gemini') || '',
+    cohere: localStorage.getItem('arab_key_cohere') || '',
+    openrouter: localStorage.getItem('arab_key_openrouter') || '',
+    cfAccountId: localStorage.getItem('cf_account_id') || DEFAULT_CF_ACCOUNT,
+    cfToken: localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN
+  };
 
-  var gemini = ((gEl && gEl.value) || localStorage.getItem('arab_key_gemini') || (typeof state !== 'undefined' && state.keys && state.keys.gemini) || '').trim();
-  var cohere = ((cEl && cEl.value) || localStorage.getItem('arab_key_cohere') || (typeof state !== 'undefined' && state.keys && state.keys.cohere) || '').trim();
-  var openrouter = ((oEl && oEl.value) || localStorage.getItem('arab_key_openrouter') || (typeof state !== 'undefined' && state.keys && state.keys.openrouter) || '').trim();
-  var cfAccountId = ((cfAccEl && cfAccEl.value) || localStorage.getItem('cf_account_id') || DEFAULT_CF_ACCOUNT).trim();
-  var cfToken = ((cfTokEl && cfTokEl.value) || localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN).trim();
+  function scanVal(val, hint) {
+    if (!val) return;
+    if (typeof val === 'string') {
+      var s = val.trim().replace(/^"|"$/g, '');
+      if (!found.gemini && /^AIza[0-9A-Za-z\-_]{15,}$/.test(s)) found.gemini = s;
+      else if (!found.openrouter && /^sk-or-[0-9A-Za-z\-_]{15,}$/.test(s)) found.openrouter = s;
+      else if (!found.cohere && s.length >= 25 && s.length <= 60 && /^[A-Za-z0-9\-_]+$/.test(s) && !/^(AIza|sk-|cfut_|gsk_|ghp_|e99cebbde4f53e5e1c626b185c06fea8)/.test(s)) {
+        found.cohere = s;
+      }
+      if (s.startsWith('{') || s.startsWith('[')) {
+        try { scanVal(JSON.parse(s), hint); } catch (e) {}
+      }
+    } else if (typeof val === 'object') {
+      Object.keys(val).forEach(function (k) {
+        if (/cfaccountid|cf_account/i.test(k) && typeof val[k] === 'string' && val[k].trim()) found.cfAccountId = val[k].trim();
+        if (/cftoken|cf_api_token|cf_token/i.test(k) && typeof val[k] === 'string' && val[k].trim()) found.cfToken = val[k].trim();
+        scanVal(val[k], k);
+      });
+    }
+  }
+
+  for (var i = 0; i < localStorage.length; i++) {
+    var k = localStorage.key(i);
+    if (k) scanVal(localStorage.getItem(k), k);
+  }
+
+  if (found.gemini) localStorage.setItem('arab_key_gemini', found.gemini);
+  if (found.cohere) localStorage.setItem('arab_key_cohere', found.cohere);
+  if (found.openrouter) localStorage.setItem('arab_key_openrouter', found.openrouter);
+  if (found.cfAccountId) localStorage.setItem('cf_account_id', found.cfAccountId);
+  if (found.cfToken) localStorage.setItem('cf_api_token', found.cfToken);
+
+  return found;
+}
+
+function syncAllProvidersUI() {
+  try {
+    var keys = recoverAllKeys();
+
+    document.querySelectorAll('label, div, span, p').forEach(function (el) {
+      if (el.children.length === 0 && /github\s*token|groq\s*api|hugging\s*face/i.test(el.textContent)) {
+        el.textContent = 'Cohere API kalit:';
+      }
+    });
+
+    var selects = Array.from(document.querySelectorAll('select'));
+    var sel = selects.find(function (s) {
+      return s.id === 'activeAiSelect' || /gemini|cohere|openrouter|cloudflare|github/i.test(s.textContent || '');
+    });
+
+    if (sel) {
+      var opts = Array.from(sel.options);
+      opts.forEach(function (o) {
+        if (o.value === 'cohere' || /github|gpt-4o|groq|hugging/i.test(o.textContent || '')) {
+          o.textContent = '2. Cohere — Command (bepul)';
+        }
+      });
+      if (!sel.querySelector('option[value="cloudflare"]')) {
+        var opt4 = document.createElement('option');
+        opt4.value = 'cloudflare';
+        opt4.textContent = '4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)';
+        sel.appendChild(opt4);
+      }
+      if (!sel.dataset.syncedOnce) {
+        var savedAi = localStorage.getItem('arab_active_ai') || 'cloudflare';
+        if (sel.querySelector('option[value="' + savedAi + '"]')) {
+          sel.value = savedAi;
+        }
+        sel.dataset.syncedOnce = '1';
+      }
+      if (!sel.dataset.listenerAttached) {
+        sel.addEventListener('change', function () {
+          localStorage.setItem('arab_active_ai', sel.value);
+        });
+        sel.dataset.listenerAttached = '1';
+      }
+    }
+
+    var inputs = Array.from(document.querySelectorAll('input'));
+    var gemInp = document.getElementById('geminiKey') || inputs.find(function (i) { return /gemini/i.test(i.id + i.name + i.placeholder); });
+    var cohInp = document.getElementById('cohereKey') || inputs.find(function (i) { return /cohere/i.test(i.id + i.name + i.placeholder); });
+    var orInp = document.getElementById('openrouterKey') || inputs.find(function (i) { return /sk-or|openrouter/i.test(i.id + i.name + i.placeholder); });
+
+    if (gemInp) {
+      gemInp.type = 'password';
+      if (!gemInp.value && keys.gemini) gemInp.value = keys.gemini;
+    }
+    if (cohInp) {
+      cohInp.type = 'password';
+      if (!cohInp.value && keys.cohere) cohInp.value = keys.cohere;
+    }
+    if (orInp) {
+      orInp.type = 'password';
+      if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
+    }
+
+    if (orInp && !document.getElementById('cfAccountId')) {
+      var container = orInp.parentElement;
+      var cfWrap = document.createElement('div');
+      cfWrap.id = 'cfSettingsWrap';
+      cfWrap.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;';
+      cfWrap.innerHTML =
+        '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare Account ID:</label>' +
+        '<input type="text" id="cfAccountId" placeholder="32 belgili Account ID..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;box-sizing:border-box;" />' +
+        '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare API Token:</label>' +
+        '<input type="password" id="cfApiToken" placeholder="Cloudflare Workers AI Token..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" />';
+
+      container.parentElement.insertBefore(cfWrap, container.nextSibling);
+
+      var accEl = document.getElementById('cfAccountId');
+      var tokEl = document.getElementById('cfApiToken');
+      accEl.value = keys.cfAccountId;
+      tokEl.value = keys.cfToken;
+
+      accEl.addEventListener('input', function () { localStorage.setItem('cf_account_id', accEl.value.trim()); });
+      tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
+    }
+  } catch (e) {}
+}
+
+function getAllSavedKeys() {
+  var recovered = recoverAllKeys();
+  var inputs = Array.from(document.querySelectorAll('input'));
+  var gemInp = document.getElementById('geminiKey') || inputs.find(function (i) { return /gemini/i.test(i.id + i.name + i.placeholder); });
+  var cohereInp = document.getElementById('cohereKey') || inputs.find(function (i) { return /cohere/i.test(i.id + i.name + i.placeholder); });
+  var orInp = document.getElementById('openrouterKey') || inputs.find(function (i) { return /sk-or|openrouter/i.test(i.id + i.name + i.placeholder); });
+  var cfAccInp = document.getElementById('cfAccountId');
+  var cfTokInp = document.getElementById('cfApiToken');
+
+  var gemini = ((gemInp && gemInp.value) || recovered.gemini || '').trim();
+  var cohere = ((cohereInp && cohereInp.value) || recovered.cohere || '').trim();
+  var openrouter = ((orInp && orInp.value) || recovered.openrouter || '').trim();
+  var cfAccountId = ((cfAccInp && cfAccInp.value) || recovered.cfAccountId || DEFAULT_CF_ACCOUNT).trim();
+  var cfToken = ((cfTokInp && cfTokInp.value) || recovered.cfToken || DEFAULT_CF_TOKEN).trim();
 
   if (gemini) localStorage.setItem('arab_key_gemini', gemini);
   if (cohere) localStorage.setItem('arab_key_cohere', cohere);
@@ -30,20 +161,23 @@ function getAllSavedKeys() {
 }
 
 function getAISettings() {
-  var sel = document.getElementById('activeAiSelect');
-  var ai = (sel && sel.value) || localStorage.getItem('arab_active_ai') || 'gemini';
-  localStorage.setItem('arab_active_ai', ai);
+  syncAllProvidersUI();
+  var selects = Array.from(document.querySelectorAll('select'));
+  var sel = selects.find(function (s) {
+    return s.id === 'activeAiSelect' || /gemini|cohere|openrouter|cloudflare|github/i.test(s.textContent || '');
+  });
+
+  var ai = localStorage.getItem('arab_active_ai') || 'cloudflare';
+  if (sel && sel.value) {
+    ai = sel.value;
+    localStorage.setItem('arab_active_ai', ai);
+  }
 
   var keys = getAllSavedKeys();
   if (typeof state !== 'undefined') {
     state.activeAI = ai;
-    state.keys = keys;
+    state.keys = Object.assign({}, state.keys || {}, keys);
   }
-
-  var badge = document.getElementById('aiStatusBadge');
-  var names = { gemini: 'AI: Gemini', cohere: 'AI: Cohere', openrouter: 'AI: OpenRouter', cloudflare: 'AI: Cloudflare' };
-  if (badge) badge.textContent = names[ai] || 'AI: Gemini';
-
   return { ai: ai, key: ai === 'cloudflare' ? keys.cfToken : (keys[ai] || ''), keys: keys };
 }
 
@@ -96,7 +230,7 @@ async function askAI(prompt, systemPrompt) {
     });
   }
 
-  if (!cfg.key) throw new Error('Avval tanlangan AI uchun API kalit maydonini to‘ldiring');
+  if (!cfg.key) throw new Error('Avval API kalit maydonini to\'ldiring');
 
   if (cfg.ai === 'gemini') {
     var full = systemPrompt ? systemPrompt + '\n\n' + prompt : prompt;
@@ -153,7 +287,7 @@ function fileToBase64(file) {
   });
 }
 
-async function processMediaWithAI(file, customPrompt) {
+async function processMediaWithAI(file) {
   var keys = getAllSavedKeys();
   var info = await fileToBase64(file);
   var isImage = /^image\//i.test(info.mime) || /\.(jpg|jpeg|png|webp)$/i.test(file.name);
@@ -163,41 +297,91 @@ async function processMediaWithAI(file, customPrompt) {
     throw new Error('Faqat JPG/PNG rasm yoki MP3/WAV audio yuklang');
   }
 
-  var taskPrompt = customPrompt || (isImage
-    ? 'Ushbu rasmdagi arabcha matnni aniq ko‘chirib yoz, barcha so‘zlarga harakat (tashkil) qo‘y va pastidan o‘zbekcha tarjimasini ber.'
-    : 'Ushbu audiodagi arabcha nutqni harakatlar bilan matnga o‘gir va pastidan o‘zbekcha tarjimasini yoz.');
-
-  if (keys.gemini) {
-    var mime = info.mime;
-    if (!mime || mime === 'application/octet-stream') {
-      mime = isAudio ? 'audio/mp3' : 'image/jpeg';
-    }
-    return await callGeminiParts(keys.gemini, [
-      { text: taskPrompt },
-      { inline_data: { mime_type: mime, data: info.base64 } }
-    ]);
-  }
+  var taskPrompt = isImage
+    ? 'Ushbu rasmdagi arabcha matnni hech bir so\'zni tushirib qoldirmay aniq ko\'chirib yoz. Barcha arabcha so\'zlarga to\'liq va to\'g\'ri harakat (tashkil) qo\'y. So\'ngra pastidan tabiiy o\'zbek tiliga tarjimasini va asosiy yangi so\'zlar lug\'atini (Ismlar, Fe\'llar, Iboralar) ber.'
+    : 'Ushbu audiodagi arabcha nutqni so\'zma-so\'z tinglab, arab yozuvida to\'liq harakatlar (tashkil) bilan matnga o\'gir. Keyin pastidan aniq o\'zbekcha tarjimasini yoz.';
 
   if (keys.cfAccountId && keys.cfToken) {
-    if (isAudio) {
-      var rawAr = await callCloudflareProxy({
-        accountId: keys.cfAccountId,
-        token: keys.cfToken,
-        mode: 'audio',
-        base64: info.base64
-      });
-      return await askAI('Quyidagi arabcha matnga harakat qo‘y va o‘zbekcha tarjimasini ber:\n\n' + rawAr);
-    }
-    return await callCloudflareProxy({
-      accountId: keys.cfAccountId,
-      token: keys.cfToken,
-      mode: 'vision',
-      prompt: taskPrompt,
-      base64: info.base64
-    });
+    try {
+      if (isAudio) {
+        var rawArabic = await callCloudflareProxy({
+          accountId: keys.cfAccountId,
+          token: keys.cfToken,
+          mode: 'audio',
+          base64: info.base64
+        });
+        if (rawArabic) {
+          return await callCloudflareProxy({
+            accountId: keys.cfAccountId,
+            token: keys.cfToken,
+            mode: 'chat',
+            messages: [{
+              role: 'user',
+              content: 'Quyidagi audiodan olingan arabcha matnni imlo xatolarini tekshirib, barcha so\'zlarga to\'liq harakat (tashkil) qo\'y va pastidan aniq o\'zbekcha tarjimasini ber:\n\n' + rawArabic
+            }]
+          });
+        }
+      } else if (isImage) {
+        var visRes = await callCloudflareProxy({
+          accountId: keys.cfAccountId,
+          token: keys.cfToken,
+          mode: 'vision',
+          prompt: taskPrompt,
+          base64: info.base64
+        });
+        if (visRes) return visRes;
+      }
+    } catch (e) {}
   }
 
-  throw new Error('Rasm yoki audio o‘qish uchun Gemini yoki Cloudflare kalitini kiriting');
+  if (isImage && keys.openrouter) {
+    var visionModels = [
+      'qwen/qwen2.5-vl-72b-instruct:free',
+      'google/gemma-3-27b-it:free',
+      'meta-llama/llama-3.2-11b-vision-instruct:free'
+    ];
+    for (var i = 0; i < visionModels.length; i++) {
+      try {
+        var r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + keys.openrouter,
+            'HTTP-Referer': 'https://arab-tili-ilova.vercel.app',
+            'X-Title': 'Arab Tili Ilova'
+          },
+          body: JSON.stringify({
+            model: visionModels[i],
+            messages: [{
+              role: 'user',
+              content: [
+                { type: 'text', text: taskPrompt },
+                { type: 'image_url', image_url: { url: info.dataUrl } }
+              ]
+            }]
+          })
+        });
+        var d = await r.json();
+        if (r.ok && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) {
+          return d.choices[0].message.content;
+        }
+      } catch (e) {}
+    }
+  }
+
+  if (!keys.gemini) {
+    throw new Error('Cloudflare yoki Gemini kalitlarini kiriting');
+  }
+
+  var mime = info.mime;
+  if (!mime || mime === 'application/octet-stream') {
+    mime = isAudio ? 'audio/mp3' : 'image/jpeg';
+  }
+
+  return await callGeminiParts(keys.gemini, [
+    { text: taskPrompt },
+    { inline_data: { mime_type: mime, data: info.base64 } }
+  ]);
 }
 
 function injectMediaOCRPanel() {
@@ -245,7 +429,7 @@ function injectMediaOCRPanel() {
         outEl.value = result;
         outEl.style.display = 'block';
         copyBtn.style.display = 'inline-block';
-        statusEl.textContent = 'Tayyor!';
+        statusEl.textContent = 'Tayyor! Matnni ko‘chirib dars bo‘limlariga qo‘yishingiz mumkin.';
       } catch (err) {
         statusEl.style.color = '#b91c1c';
         statusEl.textContent = 'Xato: ' + err.message;
@@ -262,9 +446,9 @@ function injectMediaOCRPanel() {
 }
 
 setInterval(function () {
+  syncAllProvidersUI();
   injectMediaOCRPanel();
-  getAISettings();
-}, 800);
+}, 600);
 
 window.askAI = askAI;
 window.processMediaWithAI = processMediaWithAI;
