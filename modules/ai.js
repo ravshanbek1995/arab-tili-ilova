@@ -1,17 +1,17 @@
 function fixGroqUI() {
   try {
     document.querySelectorAll('option').forEach(function (opt) {
-      if (/github|gpt-4o/i.test(opt.textContent)) {
+      if (/github|gpt-4o|hugging/i.test(opt.textContent)) {
         opt.textContent = '2. Groq — Llama 3.3 + Audio (bepul)';
       }
     });
     document.querySelectorAll('label, div, span, p').forEach(function (el) {
-      if (el.children.length === 0 && /github\s*token/i.test(el.textContent)) {
+      if (el.children.length === 0 && /github\s*token|hugging\s*face/i.test(el.textContent)) {
         el.textContent = 'Groq API kalit:';
       }
     });
     document.querySelectorAll('input').forEach(function (inp) {
-      if (/ghp_|github/i.test(inp.id + inp.name + inp.placeholder)) {
+      if (/ghp_|hf_|github|hugging/i.test(inp.id + inp.name + inp.placeholder)) {
         inp.placeholder = 'gsk_...';
       }
     });
@@ -22,7 +22,13 @@ setInterval(fixGroqUI, 500);
 
 function getAISettings() {
   fixGroqUI();
-  var sel = document.querySelector('select');
+
+  // Aynan AI tanlash ro'yxatini topish (chap menyudagi kitob/dars ro'yxatini emas)
+  var selects = Array.from(document.querySelectorAll('select'));
+  var sel = selects.find(function (s) {
+    return /gemini|groq|openrouter|github/i.test(s.textContent || '');
+  });
+
   var ai = 'groq';
   if (sel) {
     var optText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
