@@ -1,466 +1,296 @@
-window.TINGLASH_LESSONS = window.TINGLASH_LESSONS || {};
-
-window.TINGLASH_LESSONS['1-dars'] = {
-  id: '1-dars',
-  level: 'A1',
-  book: 'Bosqichli Arab Tili — Tinglash',
-  title: 'اَلدَّرْسُ الْأَوَّلُ • اَلتَّعَارُفُ (1-dars: Tanishuv)',
-
-  vocab: [
-    { ar: 'طَالِبٌ — طُلَّابٌ', uz: "o'quvchi — o'quvchilar", cat: 'Ism' },
-    { ar: 'مُعَلِّمٌ — مُعَلِّمُونَ', uz: "o'qituvchi — o'qituvchilar", cat: 'Ism' },
-    { ar: 'صَدِيقٌ — أَصْدِقَاءُ', uz: "do'st — do'stlar", cat: 'Ism' },
-    { ar: 'مَدْرَسَةٌ — مَدَارِسُ', uz: 'maktab — maktablar', cat: 'Ism' },
-    { ar: 'فَصْلٌ — فُصُولٌ', uz: 'sinfxona — sinfxonalar', cat: 'Ism' },
-    { ar: 'كِتَابٌ — كُتُبٌ', uz: 'kitob — kitoblar', cat: 'Ism' },
-    { ar: 'حَقِيبَةٌ — حَقَائِبُ', uz: 'sumka — sumkalar', cat: 'Ism' },
-    { ar: 'قَلَمٌ — أَقْلَامٌ', uz: 'ruchka — ruchkalar', cat: 'Ism' },
-    { ar: 'بِطَاقَةٌ — بِطَاقَاتٌ', uz: 'karta — kartalar', cat: 'Ism' },
-    { ar: 'مَدِينَةٌ — مُدُنٌ', uz: 'shahar — shaharlar', cat: 'Ism' },
-    { ar: 'بَلَدٌ — بُلْدَانٌ', uz: 'mamlakat — mamlakatlar', cat: 'Ism' },
-    { ar: 'اِسْمٌ — أَسْمَاءٌ', uz: 'ism — ismlar', cat: 'Ism' },
-    { ar: 'رَقْمٌ — أَرْقَامٌ', uz: 'raqam — raqamlar', cat: 'Ism' },
-    { ar: 'هَاتِفٌ — هَوَاتِفُ', uz: 'telefon — telefonlar', cat: 'Ism' },
-    { ar: 'عُنْوَانٌ — عَنَاوِينُ', uz: 'manzil — manzillar', cat: 'Ism' },
-    { ar: 'لُغَةٌ — لُغَاتٌ', uz: 'til — tillar', cat: 'Ism' },
-    { ar: 'سَكَنَ — يَسْكُنُ', uz: 'yashamoq', cat: "Fe'l" },
-    { ar: 'دَرَسَ — يَدْرُسُ', uz: "o'qimoq, o'rganmoq", cat: "Fe'l" },
-    { ar: 'تَكَلَّمَ — يَتَكَلَّمُ', uz: 'gaplashmoq', cat: "Fe'l" },
-    { ar: 'تَعَرَّفَ — يَتَعَرَّفُ', uz: 'tanishmoq', cat: "Fe'l" }
-  ],
-
-  exercises: [
-    {
-      key: 'A1.01.01',
-      type: 'fillBlank',
-      defaultAudio: 'audio/tinglash/a1-01-01.mp3',
-      title: 'التَّمْرِينُ الْأَوَّلُ • أَكْمِلِ الْفَرَاغَاتِ (A1.01.01)',
-      instruction: 'اِسْتَمِعْ إِلَى الْحِوَارِ مَرَّتَيْنِ، ثُمَّ أَكْمِلِ الْجُمَلَ. اُكْتُبْ كَلِمَةً أَوْ عِبَارَةً قَصِيرَةً.',
-      items: [
-        { id: 'fb1', before: 'يُوسُفُ ', after: ' جَدِيدٌ فِي الْمَدْرَسَةِ.' },
-        { id: 'fb2', before: 'بَلَدُ يُوسُفَ: ', after: '' },
-        { id: 'fb3', before: 'مَدِينَةُ يُوسُفَ: ', after: '' },
-        { id: 'fb4', before: 'لُغَةُ يُوسُفَ: ', after: '' },
-        { id: 'fb5', before: 'فِي حَقِيبَةِ يُوسُفَ بِطَاقَةُ ', after: '' }
-      ]
-    },
-    {
-      key: 'A1.01.02',
-      type: 'mcq',
-      defaultAudio: 'audio/tinglash/a1-01-02.mp3',
-      title: 'التَّمْرِينُ الثَّانِي • اِخْتَرِ الْإِجَابَةَ الصَّحِيحَةَ (A1.01.02)',
-      instruction: 'اِسْتَمِعْ إِلَى النَّصِّ، ثُمَّ اخْتَرْ حَرْفَ الْإِجَابَةِ الصَّحِيحَةِ.',
-      items: [
-        {
-          id: 'mcq1',
-          q: '1) مَا بَلَدُ سَامِرٍ؟',
-          options: [
-            { key: 'A', text: 'تُرْكِيَا.' },
-            { key: 'B', text: 'كَازَاخِسْتَانُ.' },
-            { key: 'C', text: 'أُوزْبِكِسْتَانُ.' }
-          ]
-        },
-        {
-          id: 'mcq2',
-          q: '2) فِي أَيِّ مَدِينَةٍ يَسْكُنُ سَامِرٌ؟',
-          options: [
-            { key: 'A', text: 'طَاشْقَنْدُ.' },
-            { key: 'B', text: 'بُخَارَى.' },
-            { key: 'C', text: 'نَمَنْغَانُ.' }
-          ]
-        },
-        {
-          id: 'mcq3',
-          q: '3) مَا اسْمُ مُعَلِّمِ سَامِرٍ؟',
-          options: [
-            { key: 'A', text: 'مَالِكٌ.' },
-            { key: 'B', text: 'سَعِيدٌ.' },
-            { key: 'C', text: 'حَسَنٌ.' }
-          ]
-        },
-        {
-          id: 'mcq4',
-          q: '4) مَاذَا فِي حَقِيبَةِ سَامِرٍ؟',
-          options: [
-            { key: 'A', text: 'كِتَابٌ وَ قَلَمٌ وَ بِطَاقَةٌ.' },
-            { key: 'B', text: 'كِتَابٌ وَ هَاتِفٌ وَ مِفْتَاحٌ.' },
-            { key: 'C', text: 'قَلَمٌ وَ هَاتِفٌ وَ دَفْتَرٌ.' }
-          ]
-        },
-        {
-          id: 'mcq5',
-          q: '5) مَاذَا يَدْرُسُ سَامِرٌ وَ مَالِكٌ مَعًا؟',
-          options: [
-            { key: 'A', text: 'اللُّغَةُ الْأُوزْبِكِيَّةُ.' },
-            { key: 'B', text: 'اللُّغَةُ الْعَرَبِيَّةُ.' },
-            { key: 'C', text: 'اللُّغَةُ الْإِنْجِلِيزِيَّةُ.' }
-          ]
-        }
-      ]
-    },
-    {
-      key: 'A1.01.03',
-      type: 'trueFalse',
-      defaultAudio: 'audio/tinglash/a1-01-03.mp3',
-      title: 'التَّمْرِينُ الثَّالِثُ • صَحِيحٌ أَمْ خَطَأٌ؟ (A1.01.03)',
-      instruction: 'اِسْتَمِعْ إِلَى الْقِصَّةِ، ثُمَّ ضَعْ عَلَامَةً فِي الْمَكَانِ الْمُنَاسِبِ. اِسْتَمِعْ مَرَّةً أُولَى، ثُمَّ اسْتَمِعْ مَرَّةً ثَانِيَةً.',
-      items: [
-        { id: 'tf1', num: 1, text: 'فِي حَقِيبَةِ نَادِرٍ كِتَابٌ وَ قَلَمٌ وَ هَاتِفٌ.' },
-        { id: 'tf2', num: 2, text: 'فِي فَصْلِ نَادِرٍ سَبْعَةُ طُلَّابٍ.' },
-        { id: 'tf3', num: 3, text: 'اِسْمُ مُعَلِّمِ نَادِرٍ مَازِنٌ.' },
-        { id: 'tf4', num: 4, text: 'يَدْرُسُ نَادِرٌ وَ مَازِنٌ اللُّغَةَ الْعَرَبِيَّةَ مَعًا.' },
-        { id: 'tf5', num: 5, text: 'يَسْكُنُ نَادِرٌ فِي مَدِينَةِ نَمَنْغَانَ.' }
-      ]
-    },
-    {
-      key: 'A1.01.04',
-      type: 'wordBox',
-      defaultAudio: 'audio/tinglash/a1-01-04.mp3',
-      title: 'التَّمْرِينُ الرَّابِعُ • الثَّرْوَةُ اللُّغَوِيَّةُ (A1.01.04)',
-      instruction: 'اِخْتَرِ الْكَلِمَةَ الْمُنَاسِبَةَ مِنَ الصُّنْدُوقِ. اِسْتَعْمِلْ كُلَّ كَلِمَةٍ مَرَّةً وَاحِدَةً.',
-      words: ['يَتَكَلَّمُ', 'بِطَاقَةٌ', 'قَلَمٌ', 'فَصْلٌ', 'يَسْكُنُ'],
-      items: [
-        { id: 'wb1', num: 1, before: 'سَامِرٌ ', after: ' فِي مَدِينَةِ طَاشْقَنْدَ.' },
-        { id: 'wb2', num: 2, before: 'هَذَا ', after: ' صَغِيرٌ، وَ فِيهِ خَمْسَةُ طُلَّابٍ.' },
-        { id: 'wb3', num: 3, before: 'فِي يَدِي ', after: ' أَزْرَقُ.' },
-        { id: 'wb4', num: 4, before: 'اِسْمِي وَ رَقْمُ هَاتِفِي فِي ', after: ' .' },
-        { id: 'wb5', num: 5, before: 'صَدِيقِي ', after: ' بِاللُّغَةِ الْعَرَبِيَّةِ قَلِيلًا.' }
-      ]
-    },
-    {
-      key: 'A1.01.05',
-      type: 'dictation',
-      defaultAudio: 'audio/tinglash/a1-01-05.mp3',
-      title: 'التَّمْرِينُ الْخَامِسُ • اِسْتَمِعْ وَاكْتُبْ (A1.01.05)',
-      instruction: 'اِسْتَمِعْ إِلَى النَّصِّ، ثُمَّ اكْتُبْهُ كَامِلًا فِي الْأَسْطُرِ الْآتِيَةِ.',
-      rules: [
-        '١. اِسْتَمِعْ إِلَى النَّصِّ كَامِلًا.',
-        '٢. اُكْتُبْ عِنْدَ التَّوَقُّفِ.',
-        '٣. رَاجِعْ كِتَابَتَكَ.'
-      ]
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arab Tili — Shaxsiy O‘quv Ilovasi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
     }
-  ]
-};
-
-function escAttr(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-window.renderTinglashLesson = function (lessonId, containerEl) {
-  if (!containerEl) return;
-  var key = lessonId || '1-dars';
-  var lesson = window.TINGLASH_LESSONS[key];
-
-  if (!lesson) {
-    containerEl.innerHTML =
-      '<div class="card">' +
-      '<h3>4. Tinglash</h3>' +
-      '<p>Tanlangan dars: <strong>' + escAttr(key) + '</strong>. Ushbu dars uchun <code>tinglash/' + escAttr(key) + ".js</code> fayli hali qo'shilmagan.</p>" +
-      '</div>';
-    return;
-  }
-
-  var scoreStorageKey = 'tinglash_score_' + lesson.id;
-  var savedScore = localStorage.getItem(scoreStorageKey) || '';
-
-  var vocabHtml = lesson.vocab.map(function (v) {
-    return (
-      '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;">' +
-      '<div style="font-size:17px;font-weight:700;direction:rtl;text-align:right;color:#0f172a;">' + v.ar + '</div>' +
-      '<div style="font-size:13px;color:#475569;margin-top:4px;">' + v.uz + ' <span style="color:#0f766e;font-weight:600;">(' + v.cat + ')</span></div>' +
-      '</div>'
-    );
-  }).join('');
-
-  function buildExerciseBody(ex) {
-    if (ex.type === 'fillBlank') {
-      return ex.items.map(function (it, idx) {
-        return (
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;direction:rtl;text-align:right;">' +
-          '<span style="font-weight:700;min-width:22px;">' + (idx + 1) + '.</span>' +
-          '<span>' + it.before + '</span>' +
-          '<input type="text" data-fb="' + it.id + '" class="field-input" dir="rtl" style="width:180px;display:inline-block;" placeholder="......" />' +
-          '<span>' + it.after + '</span>' +
-          '</div>'
-        );
-      }).join('');
+    aside {
+      width: 260px;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
     }
-
-    if (ex.type === 'mcq') {
-      return ex.items.map(function (q) {
-        var opts = q.options.map(function (o) {
-          return (
-            '<label style="display:block;margin:6px 14px 0 0;cursor:pointer;">' +
-            '<input type="radio" name="' + q.id + '" value="' + o.key + '" /> ' +
-            '<strong>(' + o.key + ')</strong> ' + o.text +
-            '</label>'
-          );
-        }).join('');
-        return (
-          '<div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed #e2e8f0;direction:rtl;text-align:right;">' +
-          '<div style="font-weight:700;">' + q.q + '</div>' + opts +
-          '</div>'
-        );
-      }).join('');
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f766e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
     }
-
-    if (ex.type === 'trueFalse') {
-      return ex.items.map(function (t) {
-        return (
-          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e2e8f0;direction:rtl;text-align:right;">' +
-          '<div style="flex:1;min-width:220px;"><strong>' + t.num + '.</strong> ' + t.text + '</div>' +
-          '<div style="display:flex;gap:14px;">' +
-          '<label><input type="radio" name="' + t.id + '" value="sahih" /> صَحِيحٌ</label>' +
-          '<label><input type="radio" name="' + t.id + '" value="khata" /> خَطَأٌ</label>' +
-          '</div>' +
-          '</div>'
-        );
-      }).join('');
+    aside select, aside button.add-btn {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 14px;
     }
-
-    if (ex.type === 'wordBox') {
-      var rows = ex.items.map(function (w) {
-        var opts = '<option value="">-- كَلِمَةٌ --</option>' + ex.words.map(function (word) {
-          return '<option value="' + escAttr(word) + '">' + word + '</option>';
-        }).join('');
-        return (
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;direction:rtl;text-align:right;">' +
-          '<strong>' + w.num + '.</strong>' +
-          '<span>' + w.before + '</span>' +
-          '<select data-wb="' + w.id + '" class="field-input" dir="rtl" style="width:150px;display:inline-block;">' + opts + '</select>' +
-          '<span>' + w.after + '</span>' +
-          '</div>'
-        );
-      }).join('');
-      return (
-        '<div style="padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;margin-bottom:12px;font-size:17px;font-weight:700;direction:rtl;text-align:center;">' +
-        ex.words.join(' • ') +
-        '</div>' + rows
-      );
+    aside select {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 500;
     }
-
-    return (
-      '<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:flex-end;direction:rtl;font-size:14px;font-weight:600;margin-bottom:10px;">' +
-      ex.rules.map(function (r) { return '<span>' + r + '</span>'; }).join('') +
-      '</div>' +
-      '<textarea id="tinglashDictationInput" rows="6" class="field-input" dir="rtl" placeholder="اُكْتُبِ النَّصَّ هُنَا..."></textarea>'
-    );
-  }
-
-  var exercisesHtml = lesson.exercises.map(function (ex) {
-    var audioSrcStorageKey = 'tinglash_audio_' + lesson.id + '_' + ex.key;
-    var textStorageKey = 'tinglash_script_' + lesson.id + '_' + ex.key;
-    var savedAudioSrc = localStorage.getItem(audioSrcStorageKey) || ex.defaultAudio || '';
-    var savedScriptText = localStorage.getItem(textStorageKey) || '';
-
-    return (
-      '<div class="card" data-ex-key="' + ex.key + '">' +
-      '<h4 style="margin-top:0;direction:rtl;text-align:right;">' + ex.title + '</h4>' +
-      '<p style="direction:rtl;text-align:right;color:#475569;">' + ex.instruction + '</p>' +
-
-      '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:14px;">' +
-      '<div style="font-size:13px;font-weight:700;color:#0f766e;margin-bottom:8px;">Mashq audio fayli (' + ex.key + ')</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">' +
-      '<input type="text" class="field-input ex-audio-url" data-ex="' + ex.key + '" value="' + escAttr(savedAudioSrc) + '" placeholder="Audio fayl yo\'li yoki URL (masalan: audio/tinglash/a1-01-01.mp3)..." style="flex:1;min-width:220px;" />' +
-      '<label class="btn-secondary" style="cursor:pointer;margin:0;">Audio tanlash' +
-      '<input type="file" accept="audio/*" class="ex-audio-file" data-ex="' + ex.key + '" style="display:none;" />' +
-      '</label>' +
-      '<button type="button" class="btn-primary ex-save-audio" data-ex="' + ex.key + '">Audioni saqlash</button>' +
-      '</div>' +
-      '<audio controls class="ex-audio-player" data-ex="' + ex.key + '" src="' + escAttr(savedAudioSrc) + '" style="width:100%;"></audio>' +
-      '</div>' +
-
-      '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px;">' +
-      '<label class="field-label" style="margin:0 0 6px;font-weight:700;color:#92400e;">Shu mashqning audio/tinglash matni (tekshirish faqat shu matnga asoslanadi):</label>' +
-      '<textarea rows="4" class="field-input ex-script-text" data-ex="' + ex.key + '" dir="auto" placeholder="Mashqqa tegishli tinglash matnini shu yerga kiriting...">' + escAttr(savedScriptText) + '</textarea>' +
-      '</div>' +
-
-      buildExerciseBody(ex) +
-
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">' +
-      '<button type="button" class="btn-secondary ex-check-btn" data-ex="' + ex.key + '">Matn bo\'yicha tekshirish</button>' +
-      '</div>' +
-      '<div class="ex-check-out" data-ex="' + ex.key + '" style="margin-top:12px;white-space:pre-wrap;line-height:1.7;font-weight:500;"></div>' +
-      '</div>'
-    );
-  }).join('');
-
-  containerEl.innerHTML =
-    '<div class="card">' +
-    '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-    '<h3 style="margin:0;">' + lesson.title + '</h3>' +
-    '<span style="background:#dcfce7;color:#0f766e;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;">' + lesson.level + ' • Fayl: tinglash/' + lesson.id + '.js</span>' +
-    '</div>' +
-    (savedScore ? '<div style="margin-top:10px;font-size:13px;font-weight:700;color:#0f766e;">Saqlangan umumiy natija: ' + escAttr(savedScore) + '</div>' : '') +
-    '</div>' +
-
-    '<div class="card">' +
-    '<h4 style="margin-top:0;">مُفْرَدَاتُ الدَّرْسِ (Dars lug\'ati — audio va matn tekshiruvsiz)</h4>' +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">' + vocabHtml + '</div>' +
-    '</div>' +
-
-    exercisesHtml +
-
-    '<div class="card">' +
-    '<h4 style="margin-top:0;">Dars natijasini saqlash</h4>' +
-    '<button type="button" class="btn-primary" id="tinglashSaveScoreBtn">Natijani saqlash</button>' +
-    '<div id="tinglashSaveStatus" style="margin-top:10px;font-weight:600;color:#15803d;"></div>' +
-    '</div>';
-
-  lesson.exercises.forEach(function (ex) {
-    var audioSrcStorageKey = 'tinglash_audio_' + lesson.id + '_' + ex.key;
-    var textStorageKey = 'tinglash_script_' + lesson.id + '_' + ex.key;
-
-    var urlInp = containerEl.querySelector('.ex-audio-url[data-ex="' + ex.key + '"]');
-    var fileInp = containerEl.querySelector('.ex-audio-file[data-ex="' + ex.key + '"]');
-    var saveAudioBtn = containerEl.querySelector('.ex-save-audio[data-ex="' + ex.key + '"]');
-    var playerEl = containerEl.querySelector('.ex-audio-player[data-ex="' + ex.key + '"]');
-    var scriptTa = containerEl.querySelector('.ex-script-text[data-ex="' + ex.key + '"]');
-    var checkBtn = containerEl.querySelector('.ex-check-btn[data-ex="' + ex.key + '"]');
-    var outBox = containerEl.querySelector('.ex-check-out[data-ex="' + ex.key + '"]');
-
-    if (scriptTa) {
-      scriptTa.addEventListener('input', function () {
-        localStorage.setItem(textStorageKey, scriptTa.value);
-      });
+    aside button.add-btn {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
     }
-
-    if (saveAudioBtn && urlInp && playerEl) {
-      saveAudioBtn.addEventListener('click', function () {
-        var val = (urlInp.value || '').trim();
-        localStorage.setItem(audioSrcStorageKey, val);
-        playerEl.src = val;
-      });
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
     }
-
-    if (fileInp && urlInp && playerEl) {
-      fileInp.addEventListener('change', function () {
-        var f = fileInp.files && fileInp.files[0];
-        if (!f) return;
-        var reader = new FileReader();
-        reader.onload = function () {
-          var dataUrl = String(reader.result || '');
-          urlInp.value = f.name;
-          playerEl.src = dataUrl;
-          try {
-            localStorage.setItem(audioSrcStorageKey, dataUrl);
-          } catch (e) {
-            localStorage.setItem(audioSrcStorageKey, f.name);
-          }
-        };
-        reader.readAsDataURL(f);
-      });
+    .nav-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      transition: background 0.15s;
     }
-
-    if (checkBtn && outBox) {
-      checkBtn.addEventListener('click', async function () {
-        var sourceText = ((scriptTa && scriptTa.value) || '').trim();
-        if (!sourceText) {
-          outBox.style.color = '#dc2626';
-          outBox.textContent = "Avval shu mashqning tinglash matnini kiriting. Matn bo'lmasa taxmin qilib tekshirilmaydi.";
-          return;
-        }
-
-        if (typeof window.askAI !== 'function') {
-          outBox.style.color = '#dc2626';
-          outBox.textContent = 'AI moduli ulanmagan.';
-          return;
-        }
-
-        var answers = [];
-        if (ex.type === 'fillBlank') {
-          ex.items.forEach(function (it, idx) {
-            var inp = containerEl.querySelector('[data-fb="' + it.id + '"]');
-            answers.push((idx + 1) + ') ' + it.before + '[____]' + it.after + ' -> Javob: ' + (inp && inp.value.trim() ? inp.value.trim() : "(bo'sh)"));
-          });
-        } else if (ex.type === 'mcq') {
-          ex.items.forEach(function (q) {
-            var ch = containerEl.querySelector('input[name="' + q.id + '"]:checked');
-            answers.push(q.q + ' -> Tanlangan: ' + (ch ? ch.value : '(tanlanmagan)'));
-          });
-        } else if (ex.type === 'trueFalse') {
-          ex.items.forEach(function (t) {
-            var ch = containerEl.querySelector('input[name="' + t.id + '"]:checked');
-            answers.push(t.num + ') ' + t.text + ' -> Javob: ' + (ch ? ch.value : '(tanlanmagan)'));
-          });
-        } else if (ex.type === 'wordBox') {
-          ex.items.forEach(function (w) {
-            var sel = containerEl.querySelector('[data-wb="' + w.id + '"]');
-            answers.push(w.num + ') ' + w.before + '[____]' + w.after + ' -> Javob: ' + (sel && sel.value ? sel.value : '(tanlanmagan)'));
-          });
-        } else if (ex.type === 'dictation') {
-          var dictTa = document.getElementById('tinglashDictationInput');
-          answers.push('Yozilgan matn: ' + (dictTa && dictTa.value.trim() ? dictTa.value.trim() : "(bo'sh)"));
-        }
-
-        outBox.style.color = '#15803d';
-        outBox.textContent = 'Kiritilgan matn asosida tekshirilmoqda...';
-
-        var strictSystem =
-          "Sen qat'iy tekshiruvchisan. Faqat quyida berilgan TINGLASH MATNI ichidagi fakt va so'zlarga tayan. " +
-          "Hech qanday taxmin qilma, tashqi ma'lumot qo'shma, o'zingdan fakt o'ylab topma. " +
-          'Agar biror javobning to\'g\'ri yoki noto\'g\'riligini TINGLASH MATNI da aniq tasdiqlab bo\'lmasa, "Matnda aniq ko\'rsatilmagan" deb yoz.';
-
-        var prompt =
-          'MASHQ: ' + ex.title + '\n\n' +
-          'TINGLASH MATNI:\n"""\n' + sourceText + '\n"""\n\n' +
-          "O'QUVCHI JAVOBLARI:\n" + answers.join('\n') + '\n\n' +
-          "Har bir bandni faqat TINGLASH MATNI ga solishtirib to'g'ri/noto'g'ri ekanini ko'rsat, xato bo'lsa matndagi aniq o'rnini keltir va ball qo'y.";
-
-        try {
-          outBox.style.color = '#15803d';
-          outBox.textContent = await window.askAI(prompt, strictSystem);
-        } catch (err) {
-          outBox.style.color = '#dc2626';
-          outBox.textContent = 'Xato: ' + (err && err.message ? err.message : String(err));
-        }
-      });
+    .nav-item:hover { background: #f8fafc; }
+    .nav-item.active {
+      background: #dcfce7;
+      color: #0f766e;
+      font-weight: 700;
     }
-  });
+    main {
+      flex: 1;
+      padding: 14px 18px;
+      overflow-y: auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      color: #0f172a;
+    }
+    .ai-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      color: #475569;
+      margin: 10px 0 4px;
+    }
+    .field-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .btn-primary {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-secondary {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .section-view { display: none; }
+    .section-view.active { display: block; }
+    @media (max-width: 720px) {
+      body { flex-direction: column; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">📚 Arab Tili</div>
+    <select id="bookSelect">
+      <option value="Miftahul A'rob">Miftahul A'rob</option>
+      <option value="Bosqichli Arab Tili">Bosqichli Arab Tili</option>
+      <option value="Mabdaul Qiroat">Mabdaul Qiroat</option>
+    </select>
+    <select id="lessonSelect">
+      <option value="1-dars">1-dars</option>
+      <option value="2-dars">2-dars</option>
+      <option value="3-dars">3-dars</option>
+    </select>
+    <button type="button" class="add-btn" id="addGlobalLessonBtn">+ Yangi dars</button>
 
-  var saveScoreBtn = document.getElementById('tinglashSaveScoreBtn');
-  var saveStatusEl = document.getElementById('tinglashSaveStatus');
-  if (saveScoreBtn && saveStatusEl) {
-    saveScoreBtn.addEventListener('click', function () {
-      var filled = 0;
-      var total = 0;
-      lesson.exercises.forEach(function (ex) {
-        if (ex.type === 'fillBlank') {
-          total += ex.items.length;
-          ex.items.forEach(function (it) {
-            var inp = containerEl.querySelector('[data-fb="' + it.id + '"]');
-            if (inp && inp.value.trim()) filled++;
-          });
-        } else if (ex.type === 'mcq') {
-          total += ex.items.length;
-          ex.items.forEach(function (q) {
-            if (containerEl.querySelector('input[name="' + q.id + '"]:checked')) filled++;
-          });
-        } else if (ex.type === 'trueFalse') {
-          total += ex.items.length;
-          ex.items.forEach(function (t) {
-            if (containerEl.querySelector('input[name="' + t.id + '"]:checked')) filled++;
-          });
-        } else if (ex.type === 'wordBox') {
-          total += ex.items.length;
-          ex.items.forEach(function (w) {
-            var sel = containerEl.querySelector('[data-wb="' + w.id + '"]');
-            if (sel && sel.value) filled++;
-          });
-        } else if (ex.type === 'dictation') {
-          total += 1;
-          var dictTa = document.getElementById('tinglashDictationInput');
-          if (dictTa && dictTa.value.trim()) filled++;
-        }
-      });
-      var pct = total > 0 ? Math.round((filled / total) * 100) : 0;
-      var label = filled + '/' + total + " javob to'ldirildi (" + pct + '%)';
-      localStorage.setItem(scoreStorageKey, label);
-      saveStatusEl.textContent = 'Saqlandi: ' + label;
-    });
-  }
-};
+    <div class="nav-list">
+      <button type="button" class="nav-item" data-tab="lugat">📖 1. Lug‘at</button>
+      <button type="button" class="nav-item" data-tab="tarjima">🔄 2. Tarjima</button>
+      <button type="button" class="nav-item" data-tab="mashqlar">✏️ 3. Mashqlar</button>
+      <button type="button" class="nav-item" data-tab="tinglash">🎧 4. Tinglash</button>
+      <button type="button" class="nav-item" data-tab="gapirish">🎙️ 5. Gapirish</button>
+      <button type="button" class="nav-item" data-tab="kitaba">✍️ 6. Kitaba</button>
+      <button type="button" class="nav-item" data-tab="grammatika">📐 7. Grammatika</button>
+      <button type="button" class="nav-item active" data-tab="sozlamalar">⚙️ Sozlamalar (AI)</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <h1 id="pageTitle">Sozlamalar (AI)</h1>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflars Ai</span>
+    </div>
+
+    <div id="sec-lugat" class="section-view">
+      <div class="card">
+        <h3>📖 1. Lug‘at</h3>
+        <textarea id="vocabWorkText" rows="6" class="field-input" dir="auto" placeholder="Yangi so‘zlarni kiriting..."></textarea>
+      </div>
+    </div>
+
+    <div id="sec-tarjima" class="section-view">
+      <div class="card">
+        <h3>🔄 2. Tarjima tekshiruvi</h3>
+        <textarea id="transWorkText" rows="6" class="field-input" dir="auto" placeholder="Arabcha matn va o‘zbekcha tarjimangizni yozing..."></textarea>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-primary" id="checkTransBtn">AI bilan tarjimani tekshirish</button>
+        </div>
+        <div id="transFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+      </div>
+    </div>
+
+    <div id="sec-mashqlar" class="section-view">
+      <div class="card">
+        <h3>✏️ 3. Mashqlar</h3>
+        <textarea id="exWorkText" rows="6" class="field-input" dir="auto" placeholder="Mashq matni va javoblaringizni yozing..."></textarea>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-primary" id="checkExBtn">AI bilan tekshirish</button>
+        </div>
+        <div id="exFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+      </div>
+    </div>
+
+    <div id="sec-tinglash" class="section-view">
+      <div id="tinglashLessonHost">
+        <div class="card">
+          <h3>4. Tinglash</h3>
+          <p>Dars yuklanmoqda...</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-gapirish" class="section-view">
+      <div class="card">
+        <h3>🎙️ 5. Gapirish (Savol-javob)</h3>
+        <textarea id="speakWorkText" rows="5" class="field-input" dir="auto" placeholder="Arabcha javobingizni yozing..."></textarea>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-primary" id="checkSpeakBtn">AI bilan suhbatni tekshirish</button>
+        </div>
+        <div id="speakFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+      </div>
+    </div>
+
+    <div id="sec-kitaba" class="section-view">
+      <div class="card">
+        <h3>✍️ 6. Kitaba (Yozish)</h3>
+        <textarea id="writeWorkText" rows="6" class="field-input" dir="auto" placeholder="Arabcha insho yoki gaplaringizni yozing..."></textarea>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-primary" id="checkWriteBtn">AI bilan imlo va harakatni tekshirish</button>
+        </div>
+        <div id="writeFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+      </div>
+    </div>
+
+    <div id="sec-grammatika" class="section-view">
+      <div class="card">
+        <h3>📐 7. Grammatika (Nahv va Sarf)</h3>
+        <textarea id="gramWorkText" rows="5" class="field-input" dir="auto" placeholder="Tahlil qilinadigan arabcha gapni kiriting..."></textarea>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-primary" id="checkGramBtn">AI bilan e’rob va sarf tahlili</button>
+        </div>
+        <div id="gramFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+      </div>
+    </div>
+
+    <div id="sec-sozlamalar" class="section-view active">
+      <div class="card" id="aiSettingsCard">
+        <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
+        <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
+        <select id="activeAiSelect" class="field-input">
+          <option value="cloudflare" selected>Cloudflars Ai</option>
+          <option value="gemini">Gemini Ai</option>
+          <option value="cohere">Cohere Ai</option>
+          <option value="openrouter">OpenRouter Ai</option>
+        </select>
+
+        <label class="field-label" id="cfAccountIdLabel">Cloudflare Account ID:</label>
+        <input type="text" id="cfAccountId" class="field-input" placeholder="32 belgili Account ID..." />
+
+        <label class="field-label" id="cfApiTokenLabel">Cloudflare API Token:</label>
+        <input type="password" id="cfApiToken" class="field-input" placeholder="Cloudflare Workers AI Token..." />
+
+        <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
+        <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
+
+        <label class="field-label" id="cohereKeyLabel">Cohere API kalit:</label>
+        <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
+
+        <label class="field-label" id="openrouterKeyLabel">OpenRouter API kalit:</label>
+        <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
+
+        <div id="aiActionsRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
+          <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
+        </div>
+        <div id="aiTestResult" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;display:none;font-weight:500;line-height:1.55;white-space:pre-wrap;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="modules/ai.js?v=136"></script>
+  <script src="tinglash/1-dars.js?
