@@ -376,3 +376,18 @@ setInterval(function () {
 
 window.askAI = askAI;
 window.processMediaWithAI = processMediaWithAI;
+// Tinglash modulini yuklash va AI belgisini tuzatish
+(function () {
+  var s = document.createElement('script');
+  s.src = 'modules/tinglash.js?v=3';
+  document.head.appendChild(s);
+
+  setInterval(function () {
+    document.querySelectorAll('span, div, button').forEach(function (el) {
+      if (el.children.length === 0 && /^AI:\s*undefined$/i.test((el.textContent || '').trim())) {
+        el.textContent = 'AI: Cloudflare';
+      }
+    });
+  }, 700);
+})();
+
