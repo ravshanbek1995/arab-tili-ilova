@@ -8,8 +8,65 @@ var AI_LABELS = {
   cloudflare: 'AI: Cloudflare'
 };
 
+// Brauzer xotirasidagi (localStorage) barcha eski kalitlarni avtomatik topib tiklash
+function recoverLegacyKeysFromStorage() {
+  try {
+    var found = {
+      gemini: localStorage.getItem('arab_key_gemini') || '',
+      cohere: localStorage.getItem('arab_key_cohere') || '',
+      openrouter: localStorage.getItem('arab_key_openrouter') || '',
+      cfAccountId: localStorage.getItem('cf_account_id') || DEFAULT_CF_ACCOUNT,
+      cfToken: localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN
+    };
+
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k) continue;
+      var raw = localStorage.getItem(k) || '';
+
+      // 1) Agar JSON obyekt bo'lsa (masalan: state yoki keys)
+      if (raw.trim().startsWith('{')) {
+        try {
+          var obj = JSON.parse(raw);
+          var src = obj.keys ? obj.keys : obj;
+          if (!found.gemini && typeof src.gemini === 'string' && src.gemini.trim()) found.gemini = src.gemini.trim();
+          if (!found.openrouter && typeof src.openrouter === 'string' && src.openrouter.trim()) found.openrouter = src.openrouter.trim();
+          var cCandidate = src.cohere || src.groq || src.github || '';
+          if (!found.cohere && typeof cCandidate === 'string' && cCandidate.trim() && !cCandidate.startsWith('gsk_') && !cCandidate.startsWith('ghp_')) {
+            found.cohere = cCandidate.trim();
+          }
+          if (typeof src.cfAccountId === 'string' && src.cfAccountId.trim()) found.cfAccountId = src.cfAccountId.trim();
+          if (typeof src.cfToken === 'string' && src.cfToken.trim()) found.cfToken = src.cfToken.trim();
+        } catch (e) {}
+      }
+
+      // 2) Oddiy satr ko'rinishidagi kalitlar
+      var val = raw.trim().replace(/^"|"$/g, '');
+      if (!found.gemini && /^AIza[0-9A-Za-z\-_]{20,}$/.test(val)) {
+        found.gemini = val;
+      } else if (!found.openrouter && /^sk-or-v1-[0-9A-Za-z\-_]{20,}$/.test(val)) {
+        found.openrouter = val;
+      } else if (!found.cohere && /cohere/i.test(k) && val.length >= 20 && val.length <= 80 && !/\s/.test(val)) {
+        found.cohere = val;
+      }
+    }
+
+    if (found.gemini) localStorage.setItem('arab_key_gemini', found.gemini);
+    if (found.cohere) localStorage.setItem('arab_key_cohere', found.cohere);
+    if (found.openrouter) localStorage.setItem('arab_key_openrouter', found.openrouter);
+    if (found.cfAccountId) localStorage.setItem('cf_account_id', found.cfAccountId);
+    if (found.cfToken) localStorage.setItem('cf_api_token', found.cfToken);
+
+    return found;
+  } catch (e) {
+    return { gemini: '', cohere: '', openrouter: '', cfAccountId: DEFAULT_CF_ACCOUNT, cfToken: DEFAULT_CF_TOKEN };
+  }
+}
+
 function syncAllProvidersUI() {
   try {
+    var recovered = recoverLegacyKeysFromStorage();
+
     document.querySelectorAll('option').forEach(function (opt) {
       if (/github|gpt-4o|groq|hugging/i.test(opt.textContent)) {
         opt.textContent = '2. Cohere — Command (bepul)';
@@ -48,10 +105,16 @@ function syncAllProvidersUI() {
       }
     }
 
+    var gemInp = document.getElementById('geminiKey');
+    var cohInp = document.getElementById('cohereKey');
     var orInp = document.getElementById('openrouterKey') ||
       Array.from(document.querySelectorAll('input')).find(function (i) {
         return /sk-or|openrouter/i.test(i.id + i.name + i.placeholder);
       });
+
+    if (gemInp && !gemInp.value && recovered.gemini) gemInp.value = recovered.gemini;
+    if (cohInp && !cohInp.value && recovered.cohere) cohInp.value = recovered.cohere;
+    if (orInp && !orInp.value && recovered.openrouter) orInp.value = recovered.openrouter;
 
     if (orInp && !document.getElementById('cfAccountId')) {
       var container = orInp.parentElement;
@@ -68,8 +131,8 @@ function syncAllProvidersUI() {
 
       var accEl = document.getElementById('cfAccountId');
       var tokEl = document.getElementById('cfApiToken');
-      accEl.value = localStorage.getItem('cf_account_id') || DEFAULT_CF_ACCOUNT;
-      tokEl.value = localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN;
+      accEl.value = recovered.cfAccountId;
+      tokEl.value = recovered.cfToken;
 
       accEl.addEventListener('input', function () { localStorage.setItem('cf_account_id', accEl.value.trim()); });
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
@@ -89,6 +152,7 @@ function updateAIBadge(aiCode) {
 }
 
 function getAllSavedKeys() {
+  var recovered = recoverLegacyKeysFromStorage();
   var inputs = Array.from(document.querySelectorAll('input'));
   var gemInp = document.getElementById('geminiKey') || inputs.find(function (i) { return /gemini/i.test(i.id + i.name + i.placeholder); });
   var cohereInp = document.getElementById('cohereKey') || document.getElementById('groqKey') || document.getElementById('githubKey') || document.getElementById('githubToken') || inputs.find(function (i) { return /cohere|gsk_|groq|github/i.test(i.id + i.name + i.placeholder); });
@@ -96,11 +160,11 @@ function getAllSavedKeys() {
   var cfAccInp = document.getElementById('cfAccountId');
   var cfTokInp = document.getElementById('cfApiToken');
 
-  var gemVal = (gemInp && gemInp.value ? gemInp.value : localStorage.getItem('arab_key_gemini') || (typeof state !== 'undefined' && state.keys && state.keys.gemini) || '').trim();
-  var cohVal = (cohereInp && cohereInp.value ? cohereInp.value : localStorage.getItem('arab_key_cohere') || (typeof state !== 'undefined' && state.keys && (state.keys.cohere || state.keys.groq || state.keys.github)) || '').trim();
-  var orVal = (orInp && orInp.value ? orInp.value : localStorage.getItem('arab_key_openrouter') || (typeof state !== 'undefined' && state.keys && state.keys.openrouter) || '').trim();
-  var cfAcc = (cfAccInp && cfAccInp.value ? cfAccInp.value : localStorage.getItem('cf_account_id') || DEFAULT_CF_ACCOUNT).trim();
-  var cfTok = (cfTokInp && cfTokInp.value ? cfTokInp.value : localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN).trim();
+  var gemVal = (gemInp && gemInp.value ? gemInp.value : recovered.gemini).trim();
+  var cohVal = (cohereInp && cohereInp.value ? cohereInp.value : recovered.cohere).trim();
+  var orVal = (orInp && orInp.value ? orInp.value : recovered.openrouter).trim();
+  var cfAcc = (cfAccInp && cfAccInp.value ? cfAccInp.value : recovered.cfAccountId).trim();
+  var cfTok = (cfTokInp && cfTokInp.value ? cfTokInp.value : recovered.cfToken).trim();
 
   if (gemVal) localStorage.setItem('arab_key_gemini', gemVal);
   if (cohVal) localStorage.setItem('arab_key_cohere', cohVal);
@@ -310,7 +374,6 @@ async function processMediaWithAI(file, customPrompt) {
     mime = isAudio ? 'audio/mp3' : 'image/jpeg';
   }
 
-  // 1. Agar foydalanuvchi GEMINI ni tanlagan bo'lsa -> avval Gemini ishlaydi
   if (cfg.ai === 'gemini') {
     if (!keys.gemini) throw new Error('Gemini API kalitini kiriting');
     return await callGeminiParts(keys.gemini, [
@@ -319,7 +382,6 @@ async function processMediaWithAI(file, customPrompt) {
     ]);
   }
 
-  // 2. Agar foydalanuvchi OPENROUTER ni tanlagan bo'lsa -> rasm uchun OpenRouter Vision ishlaydi
   if (cfg.ai === 'openrouter') {
     if (isImage) {
       if (!keys.openrouter) throw new Error('OpenRouter API kalitini kiriting');
@@ -333,7 +395,6 @@ async function processMediaWithAI(file, customPrompt) {
     }
   }
 
-  // 3. Agar foydalanuvchi CLOUDFLARE ni tanlagan bo'lsa -> Cloudflare ishlaydi
   if (cfg.ai === 'cloudflare') {
     if (!keys.cfAccountId || !keys.cfToken) {
       throw new Error('Cloudflare Account ID va API Token maydonlarini to‘ldiring');
@@ -364,7 +425,6 @@ async function processMediaWithAI(file, customPrompt) {
     });
   }
 
-  // 4. Agar COHERE tanlangan bo'lsa (matnli model): rasm/audio uchun saqlangan Gemini yoki Cloudflare kalitidan foydalanadi
   if (keys.gemini) {
     return await callGeminiParts(keys.gemini, [
       { text: taskPrompt },
@@ -400,61 +460,4 @@ function injectMediaOCRPanel() {
         '</div>' +
       '</div>' +
       '<div id="mediaOcrStatus" style="margin-top:6px;font-size:12px;color:#15803d;"></div>' +
-      '<textarea id="mediaOcrOutput" rows="6" placeholder="Natija shu yerda chiqadi (harakatli arabcha matn + tarjima)..." style="display:none;width:100%;margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;line-height:1.7;box-sizing:border-box;direction:auto;"></textarea>';
-
-    mainArea.insertBefore(box, mainArea.firstChild);
-
-    document.getElementById('mediaOcrBtn').onclick = async function () {
-      var fileInp = document.getElementById('mediaOcrFile');
-      var statusEl = document.getElementById('mediaOcrStatus');
-      var outEl = document.getElementById('mediaOcrOutput');
-      var copyBtn = document.getElementById('mediaOcrCopy');
-
-      if (!fileInp.files || !fileInp.files[0]) {
-        statusEl.style.color = '#b91c1c';
-        statusEl.textContent = 'Avval JPG rasm yoki MP3 audio faylni tanlang.';
-        return;
-      }
-
-      statusEl.style.color = '#15803d';
-      statusEl.textContent = 'Tanlangan AI faylni o‘qib, harakat va tarjima qo‘ymoqda...';
-      outEl.style.display = 'none';
-      copyBtn.style.display = 'none';
-
-      try {
-        var result = await processMediaWithAI(fileInp.files[0]);
-        outEl.value = result;
-        outEl.style.display = 'block';
-        copyBtn.style.display = 'inline-block';
-        statusEl.textContent = 'Tayyor! Matnni ko‘chirib dars bo‘limlariga qo‘yishingiz mumkin.';
-      } catch (err) {
-        statusEl.style.color = '#b91c1c';
-        statusEl.textContent = 'Xato: ' + err.message;
-      }
-    };
-
-    document.getElementById('mediaOcrCopy').onclick = function () {
-      var outEl = document.getElementById('mediaOcrOutput');
-      outEl.select();
-      navigator.clipboard && navigator.clipboard.writeText(outEl.value);
-      document.getElementById('mediaOcrStatus').textContent = 'Nusxa olindi!';
-    };
-  } catch (e) {}
-}
-
-// ==========================================
-// 4. TINGLASH BO'LIMI (ICHKI MODULLI SKELET)
-// ==========================================
-(function initTinglashModule() {
-  var LESSONS_KEY = 'arab_tl_lessons_v5';
-  var SCORES_KEY = 'arab_tl_scores_v5';
-  var ACTIVE_KEY = 'arab_tl_active_v5';
-  var DB_NAME = 'ArabTiliAudioV5';
-  var STORE_NAME = 'audios';
-
-  function openAudioDB() {
-    return new Promise(function (resolve, reject) {
-      var req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = function (e) {
-        var db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) db.cr
+      '<textarea id="mediaOcrOutput" rows="6" placeholder="Natija shu yerda chiqadi (harakatli arabcha matn + tarjima)..." style="display:none;width:100%;margin-top:8px;pa
