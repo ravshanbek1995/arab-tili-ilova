@@ -37,16 +37,16 @@ export default async function handler(req, res) {
         ? messages
         : [{ role: 'user', content: 'Salom' }];
 
-    const upstream = await fetch('https://models.github.ai/inference/chat/completions', {
+    const cleanModel = (model || 'gpt-4o').replace(/^openai\//i, '');
+
+    const upstream = await fetch('https://models.inference.ai.azure.com/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${finalKey}`,
-        'Accept': 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28'
+        'Authorization': `Bearer ${finalKey}`
       },
       body: JSON.stringify({
-        model: model || 'openai/gpt-4o',
+        model: cleanModel,
         messages: safeMessages
       })
     });
@@ -56,17 +56,19 @@ export default async function handler(req, res) {
     try {
       data = JSON.parse(text);
     } catch (_) {
-      data = { error: { message: text || `HTTP xatosi (${upstream.status})` } };
+      return res.status(502).json({
+        error: { message: `Server kutilmagan javob qaytardi: ${text.slice(0, 100)}` }
+      });
     }
 
-    if (!upstream.ok) {
+    if (!upstream.ok || data?.error) {
       const realMessage =
         data?.error?.message ||
         (typeof data?.error === 'string' ? data.error : null) ||
         data?.message ||
-        `GitHub xatosi (${upstream.status})`;
+        `GitHub API xatosi (${upstream.status})`;
 
-      return res.status(upstream.status).json({
+      return res.status(upstream.ok ? 502 : upstream.status).json({
         error: { message: realMessage }
       });
     }
