@@ -1,57 +1,56 @@
-function fixGroqUI() {
+function fixSecondProviderUI() {
   try {
     document.querySelectorAll('option').forEach(function (opt) {
-      if (/github|gpt-4o|hugging/i.test(opt.textContent)) {
-        opt.textContent = '2. Groq — Llama 3.3 + Audio (bepul)';
+      if (/github|gpt-4o|groq|hugging/i.test(opt.textContent)) {
+        opt.textContent = '2. Cohere — Command (bepul)';
       }
     });
     document.querySelectorAll('label, div, span, p').forEach(function (el) {
-      if (el.children.length === 0 && /github\s*token|hugging\s*face/i.test(el.textContent)) {
-        el.textContent = 'Groq API kalit:';
+      if (el.children.length === 0 && /github\s*token|groq\s*api|hugging\s*face/i.test(el.textContent)) {
+        el.textContent = 'Cohere API kalit:';
       }
     });
     document.querySelectorAll('input').forEach(function (inp) {
-      if (/ghp_|hf_|github|hugging/i.test(inp.id + inp.name + inp.placeholder)) {
-        inp.placeholder = 'gsk_...';
+      if (/ghp_|gsk_|hf_|github|groq|hugging/i.test(inp.id + inp.name + inp.placeholder)) {
+        inp.placeholder = 'Cohere Trial kalit...';
       }
     });
   } catch (e) {}
 }
 
-setInterval(fixGroqUI, 500);
+setInterval(fixSecondProviderUI, 500);
 
 function getAISettings() {
-  fixGroqUI();
+  fixSecondProviderUI();
 
-  // Aynan AI tanlash ro'yxatini topish (chap menyudagi kitob/dars ro'yxatini emas)
   var selects = Array.from(document.querySelectorAll('select'));
   var sel = selects.find(function (s) {
-    return /gemini|groq|openrouter|github/i.test(s.textContent || '');
+    return /gemini|cohere|groq|openrouter|github/i.test(s.textContent || '');
   });
 
-  var ai = 'groq';
+  var ai = 'cohere';
   if (sel) {
     var optText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
     var txt = (sel.value + ' ' + optText).toLowerCase();
     if (txt.indexOf('gemini') !== -1 || sel.value === '1') ai = 'gemini';
     else if (txt.indexOf('openrouter') !== -1 || txt.indexOf('deepseek') !== -1 || sel.value === '3') ai = 'openrouter';
-    else ai = 'groq';
+    else ai = 'cohere';
   }
 
   var inputs = Array.from(document.querySelectorAll('input'));
   var gemInp = document.getElementById('geminiKey') || inputs.find(function (i) { return /gemini/i.test(i.id + i.name + i.placeholder); });
-  var groqInp = document.getElementById('groqKey') || document.getElementById('githubKey') || document.getElementById('githubToken') || inputs.find(function (i) { return /gsk_|groq|github/i.test(i.id + i.name + i.placeholder); });
+  var cohereInp = document.getElementById('cohereKey') || document.getElementById('groqKey') || document.getElementById('githubKey') || document.getElementById('githubToken') || inputs.find(function (i) { return /cohere|gsk_|groq|github/i.test(i.id + i.name + i.placeholder); });
   var orInp = document.getElementById('openrouterKey') || inputs.find(function (i) { return /sk-or|openrouter/i.test(i.id + i.name + i.placeholder); });
 
   var keys = {
     gemini: (gemInp && gemInp.value ? gemInp.value : (typeof state !== 'undefined' && state.keys && state.keys.gemini) || '').trim(),
-    groq: (groqInp && groqInp.value ? groqInp.value : (typeof state !== 'undefined' && state.keys && (state.keys.groq || state.keys.github)) || '').trim(),
+    cohere: (cohereInp && cohereInp.value ? cohereInp.value : (typeof state !== 'undefined' && state.keys && (state.keys.cohere || state.keys.groq || state.keys.github)) || '').trim(),
     openrouter: (orInp && orInp.value ? orInp.value : (typeof state !== 'undefined' && state.keys && state.keys.openrouter) || '').trim()
   };
 
   if (typeof state !== 'undefined') {
     state.activeAI = ai;
-    state.keys = Object.assign({}, state.keys || {}, keys, { github: keys.groq });
+    state.keys = Object.assign({}, state.keys || {}, keys, { github: keys.cohere, groq: keys.cohere });
   }
   return { ai: ai, key: keys[ai] || '' };
 }
@@ -76,15 +75,22 @@ async function askAI(prompt, systemPrompt) {
   if (systemPrompt) msgs.push({ role: 'system', content: systemPrompt });
   msgs.push({ role: 'user', content: prompt });
 
-  if (cfg.ai === 'groq') {
-    var r2 = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
-      body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: msgs, temperature: 0.3 })
-    });
-    var d2 = await r2.json();
-    if (!r2.ok) throw new Error((d2.error && d2.error.message) || 'Groq xatosi');
-    return d2.choices[0].message.content;
+  if (cfg.ai === 'cohere') {
+    var models = ['command-a-03-2025', 'command-r-plus-08-2024', 'command-r-08-2024'];
+    var lastErr = 'Cohere xatosi';
+    for (var i = 0; i < models.length; i++) {
+      var r2 = await fetch('https://api.cohere.ai/compatibility/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+        body: JSON.stringify({ model: models[i], messages: msgs, temperature: 0.3 })
+      });
+      var d2 = await r2.json();
+      if (r2.ok && d2.choices && d2.choices[0]) {
+        return d2.choices[0].message.content;
+      }
+      lastErr = (d2.error && d2.error.message) || d2.message || ('Cohere HTTP ' + r2.status);
+    }
+    throw new Error(lastErr);
   }
 
   var r3 = await fetch('https://openrouter.ai/api/v1/chat/completions', {
