@@ -45,12 +45,21 @@
       color: #0f172a;
       font-weight: 500;
     }
+    .add-btn-row {
+      display: flex;
+      gap: 6px;
+    }
     aside button.add-btn {
       background: #0f766e;
       color: #fff;
       border: none;
       font-weight: 700;
       cursor: pointer;
+      padding: 9px 8px;
+      font-size: 13px;
+    }
+    aside button.add-btn.secondary {
+      background: #0284c7;
     }
     .nav-list {
       display: flex;
@@ -157,16 +166,15 @@
   <aside>
     <div class="brand">📚 Arab Tili</div>
     <select id="bookSelect">
-      <option value="Miftahul A'rob">Miftahul A'rob</option>
-      <option value="Bosqichli Arab Tili">Bosqichli Arab Tili</option>
-      <option value="Mabdaul Qiroat">Mabdaul Qiroat</option>
+      <option value="Arab tili">Arab tili</option>
     </select>
     <select id="lessonSelect">
       <option value="1-dars">1-dars</option>
-      <option value="2-dars">2-dars</option>
-      <option value="3-dars">3-dars</option>
     </select>
-    <button type="button" class="add-btn" id="addGlobalLessonBtn">+ Yangi dars</button>
+    <div class="add-btn-row">
+      <button type="button" class="add-btn secondary" id="addGlobalBookBtn">+ Yangi kitob</button>
+      <button type="button" class="add-btn" id="addGlobalLessonBtn">+ Yangi dars</button>
+    </div>
 
     <div class="nav-list">
       <button type="button" class="nav-item" data-tab="lugat">📖 1. Lug‘at</button>
@@ -183,7 +191,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflars Ai</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -218,7 +226,7 @@
     <div id="sec-tinglash" class="section-view">
       <div class="card">
         <h3>🎧 4. Tinglash</h3>
-        <p>Tanlangan dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
+        <p>Kitob: <strong id="selectedBookLabel">Arab tili</strong> | Dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
       </div>
     </div>
 
@@ -260,28 +268,20 @@
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="cloudflare" selected>Cloudflars Ai</option>
-          <option value="gemini">Gemini Ai</option>
-          <option value="cohere">Cohere Ai</option>
-          <option value="openrouter">OpenRouter Ai</option>
+          <option value="gemini" selected>1. Google Gemini — 2.5 Flash (bepul)</option>
+          <option value="cohere">2. Cohere — Command (bepul)</option>
+          <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
+          <option value="cloudflare">4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
         </select>
 
-        <!-- 1. Cloudflare -->
-        <label class="field-label" id="cfAccountIdLabel">Cloudflare Account ID:</label>
-        <input type="text" id="cfAccountId" class="field-input" placeholder="32 belgili Account ID..." />
+        <!-- Cloudflare Account ID va API Token shu yerda Gemini ustiga joylashadi -->
 
-        <label class="field-label" id="cfApiTokenLabel">Cloudflare API Token:</label>
-        <input type="password" id="cfApiToken" class="field-input" placeholder="Cloudflare Workers AI Token..." />
-
-        <!-- 2. Gemini -->
         <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
 
-        <!-- 3. Cohere -->
         <label class="field-label" id="cohereKeyLabel">Cohere API kalit:</label>
         <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
 
-        <!-- 4. OpenRouter -->
         <label class="field-label" id="openrouterKeyLabel">OpenRouter API kalit:</label>
         <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
 
@@ -294,31 +294,16 @@
     </div>
   </main>
 
-  <script src="modules/ai.js?v=136"></script>
+  <script src="modules/ai.js?v=133"></script>
   <script>
-    var AI_BADGE_LABELS = {
-      cloudflare: 'AI: Cloudflars Ai',
-      gemini: 'AI: Gemini Ai',
-      cohere: 'AI: Cohere Ai',
-      openrouter: 'AI: OpenRouter Ai'
-    };
-
     var state = {
-      activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
+      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
       keys: {
-        cloudflareAccount: localStorage.getItem('cf_account_id') || '',
-        cloudflareToken: localStorage.getItem('cf_api_token') || '',
         gemini: localStorage.getItem('arab_key_gemini') || '',
         cohere: localStorage.getItem('arab_key_cohere') || '',
         openrouter: localStorage.getItem('arab_key_openrouter') || ''
       }
     };
-
-    function updateAiBadge(aiKey) {
-      var badge = document.getElementById('aiStatusBadge');
-      if (!badge) return;
-      badge.textContent = AI_BADGE_LABELS[aiKey] || 'AI: Cloudflars Ai';
-    }
 
     function setBoxTone(el, isErr) {
       if (!el) return;
@@ -336,21 +321,102 @@
       }
     }
 
+    (function initBooksAndLessons() {
+      var bookSel = document.getElementById('bookSelect');
+      var lessonSel = document.getElementById('lessonSelect');
+      var stored = null;
+      try {
+        stored = JSON.parse(localStorage.getItem('arab_books_map') || 'null');
+      } catch (e) {}
+
+      if (!stored || typeof stored !== 'object' || !Object.keys(stored).length) {
+        stored = { 'Arab tili': ['1-dars'] };
+      }
+
+      var activeBook = localStorage.getItem('arab_active_book') || Object.keys(stored)[0] || 'Arab tili';
+      if (!stored[activeBook]) {
+        activeBook = Object.keys(stored)[0];
+      }
+
+      function saveBooksState() {
+        localStorage.setItem('arab_books_map', JSON.stringify(stored));
+        localStorage.setItem('arab_active_book', bookSel.value);
+        localStorage.setItem('arab_active_lesson', lessonSel.value);
+        var bLbl = document.getElementById('selectedBookLabel');
+        var lLbl = document.getElementById('selectedLessonLabel');
+        if (bLbl) bLbl.textContent = bookSel.value;
+        if (lLbl) lLbl.textContent = lessonSel.value;
+      }
+
+      function renderBooks(selectedBook) {
+        bookSel.innerHTML = '';
+        Object.keys(stored).forEach(function (bName) {
+          var opt = document.createElement('option');
+          opt.value = bName;
+          opt.textContent = bName;
+          bookSel.appendChild(opt);
+        });
+        bookSel.value = selectedBook;
+        renderLessons(selectedBook, localStorage.getItem('arab_active_lesson'));
+      }
+
+      function renderLessons(bookName, preferredLesson) {
+        var list = stored[bookName] && stored[bookName].length ? stored[bookName] : ['1-dars'];
+        stored[bookName] = list;
+        lessonSel.innerHTML = '';
+        list.forEach(function (lName) {
+          var opt = document.createElement('option');
+          opt.value = lName;
+          opt.textContent = lName;
+          lessonSel.appendChild(opt);
+        });
+        if (preferredLesson && list.indexOf(preferredLesson) !== -1) {
+          lessonSel.value = preferredLesson;
+        } else {
+          lessonSel.value = list[0];
+        }
+        saveBooksState();
+      }
+
+      renderBooks(activeBook);
+
+      bookSel.addEventListener('change', function () {
+        renderLessons(bookSel.value, null);
+      });
+
+      lessonSel.addEventListener('change', function () {
+        saveBooksState();
+      });
+
+      document.getElementById('addGlobalBookBtn').addEventListener('click', function () {
+        var name = prompt('Yangi kitob nomini kiriting (masalan: Miftahul A\'rob):');
+        if (!name || !name.trim()) return;
+        var cleanBook = name.trim();
+        if (!stored[cleanBook]) {
+          stored[cleanBook] = ['1-dars'];
+        }
+        renderBooks(cleanBook);
+      });
+
+      document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
+        var curBook = bookSel.value;
+        var nextNum = (stored[curBook] ? stored[curBook].length : 0) + 1;
+        var name = prompt('"' + curBook + '" kitobi uchun yangi dars nomini kiriting:', nextNum + '-dars');
+        if (!name || !name.trim()) return;
+        var cleanLesson = name.trim();
+        if (!stored[curBook]) stored[curBook] = [];
+        if (stored[curBook].indexOf(cleanLesson) === -1) {
+          stored[curBook].push(cleanLesson);
+        }
+        renderLessons(curBook, cleanLesson);
+      });
+    })();
+
     (function initAppShell() {
       var selAi = document.getElementById('activeAiSelect');
       if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
         selAi.value = state.activeAI;
       }
-      updateAiBadge(state.activeAI);
-
-      if (selAi) {
-        selAi.addEventListener('change', function () {
-          localStorage.setItem('arab_active_ai', selAi.value);
-          state.activeAI = selAi.value;
-          updateAiBadge(selAi.value);
-        });
-      }
-
       document.getElementById('geminiKey').value = state.keys.gemini;
       document.getElementById('cohereKey').value = state.keys.cohere;
       document.getElementById('openrouterKey').value = state.keys.openrouter;
@@ -365,22 +431,6 @@
           var target = document.getElementById('sec-' + tab);
           if (target) target.classList.add('active');
         });
-      });
-
-      document.getElementById('lessonSelect').addEventListener('change', function (e) {
-        document.getElementById('selectedLessonLabel').textContent = e.target.value;
-      });
-
-      document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
-        var name = prompt('Yangi dars nomini kiriting (masalan: 4-dars):');
-        if (!name || !name.trim()) return;
-        var opt = document.createElement('option');
-        opt.value = name.trim();
-        opt.textContent = name.trim();
-        var sel = document.getElementById('lessonSelect');
-        sel.appendChild(opt);
-        sel.value = name.trim();
-        document.getElementById('selectedLessonLabel').textContent = name.trim();
       });
 
       document.getElementById('saveKeysBtn').addEventListener('click', function () {
@@ -403,7 +453,6 @@
         state.keys.gemini = gVal;
         state.keys.cohere = cVal;
         state.keys.openrouter = oVal;
-        updateAiBadge(aiVal);
 
         var res = document.getElementById('aiTestResult');
         setBoxTone(res, false);
