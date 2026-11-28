@@ -286,6 +286,7 @@
     </div>
   </main>
 
+  <script src="modules/ai.js?v=130"></script>
   <script>
     var state = {
       activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
@@ -323,17 +324,23 @@
     }
 
     (function initAppShell() {
+      var selAi = document.getElementById('activeAiSelect');
+      if (selAi) {
+        if (!selAi.querySelector('option[value="' + state.activeAI + '"]')) {
+          state.activeAI = 'cloudflare';
+        }
+        selAi.value = state.activeAI;
+        selAi.addEventListener('change', function (e) {
+          state.activeAI = e.target.value;
+          localStorage.setItem('arab_active_ai', state.activeAI);
+          updateHeaderBadge(state.activeAI);
+        });
+      }
+      updateHeaderBadge(state.activeAI);
+
       document.getElementById('geminiKey').value = state.keys.gemini;
       document.getElementById('cohereKey').value = state.keys.cohere;
       document.getElementById('openrouterKey').value = state.keys.openrouter;
-      document.getElementById('activeAiSelect').value = state.activeAI;
-      updateHeaderBadge(state.activeAI);
-
-      document.getElementById('activeAiSelect').addEventListener('change', function (e) {
-        state.activeAI = e.target.value;
-        localStorage.setItem('arab_active_ai', state.activeAI);
-        updateHeaderBadge(state.activeAI);
-      });
 
       document.querySelectorAll('.nav-item').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -344,7 +351,6 @@
           document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
           var target = document.getElementById('sec-' + tab);
           if (target) target.classList.add('active');
-          if (typeof syncAllProvidersUI === 'function') syncAllProvidersUI();
         });
       });
 
@@ -396,8 +402,7 @@
         setBoxTone(res, false);
         res.textContent = 'Tekshirilmoqda...';
         try {
-          var fn = typeof window.askAI === 'function' ? window.askAI : askAI;
-          var ans = await fn('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
+          var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
           setBoxTone(res, false);
           res.textContent = ans;
         } catch (err) {
@@ -416,9 +421,8 @@
           out.style.color = '#15803d';
           out.textContent = 'AI tahlil qilmoqda...';
           try {
-            var fn = typeof window.askAI === 'function' ? window.askAI : askAI;
             out.style.color = '#15803d';
-            out.textContent = await fn(instruction + '\n\n' + val);
+            out.textContent = await window.askAI(instruction + '\n\n' + val);
           } catch (e) {
             out.style.color = '#dc2626';
             out.textContent = 'Xato: ' + (e && e.message ? e.message : String(e));
@@ -433,6 +437,5 @@
       bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
     })();
   </script>
-  <script src="modules/ai.js?v=129"></script>
 </body>
 </html>
