@@ -16,9 +16,19 @@ export default async function handler(req, res) {
       body = JSON.parse(body);
     }
 
-    const { key, messages, model } = body || {};
+    const { key, token, githubToken, apiKey, messages, model } = body || {};
+    const authHeader = req.headers?.authorization?.replace(/^Bearer\s+/i, '');
+    const finalKey = (
+      key ||
+      token ||
+      githubToken ||
+      apiKey ||
+      authHeader ||
+      process.env.GITHUB_TOKEN ||
+      ''
+    ).trim();
 
-    if (!key) {
+    if (!finalKey) {
       return res.status(400).json({ error: { message: 'GitHub Token yuborilmadi' } });
     }
 
@@ -31,7 +41,7 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${key.trim()}`,
+        'Authorization': `Bearer ${finalKey}`,
         'Accept': 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28'
       },
@@ -49,7 +59,6 @@ export default async function handler(req, res) {
       data = { error: { message: text || `HTTP xatosi (${upstream.status})` } };
     }
 
-    // GitHub qaytargan asl xato matnini frontend tushunadigan formatga o'tkazish
     if (!upstream.ok) {
       const realMessage =
         data?.error?.message ||
