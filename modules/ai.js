@@ -134,7 +134,7 @@ function syncAllProvidersUI() {
       if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
     }
 
-    // Cloudflare Account ID va API Token ni Gemini maydonidan yuqoriga joylashtirish
+    // 4792.jpg ko'rinishi: Cloudflare Account ID va API Token Gemini maydonidan yuqorida
     var cfWrap = document.getElementById('cfSettingsWrap');
     if (!cfWrap) {
       cfWrap = document.createElement('div');
