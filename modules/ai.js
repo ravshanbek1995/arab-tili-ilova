@@ -7,7 +7,7 @@ function getCurrentAISettings() {
       /gemini|github|openrouter/i.test(s.textContent || '')
     );
 
-  let ai = (typeof state !== 'undefined' && state.activeAI) || 'gemini';
+  let ai = (typeof state !== 'undefined' && state.activeAI) || 'github';
 
   if (selectEl) {
     const val = (selectEl.value || '').toLowerCase();
@@ -18,7 +18,7 @@ function getCurrentAISettings() {
       ai = 'gemini';
     } else if (combined.includes('github') || combined.includes('gpt') || val === '2') {
       ai = 'github';
-    } else if (combined.includes('openrouter') || val === '3') {
+    } else if (combined.includes('openrouter') || combined.includes('deepseek') || combined.includes('qwen') || val === '3') {
       ai = 'openrouter';
     }
   }
@@ -65,10 +65,50 @@ async function callGemini(model, key, text) {
   }
 
   const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  if (!reply) {
-    throw new Error("Gemini bo'sh javob qaytardi");
-  }
+  if (!reply) throw new Error("Gemini bo'sh javob qaytardi");
   return reply;
+}
+
+async function callOpenRouter(key, messages) {
+  const freeModels = [
+    'openrouter/free',
+    'deepseek/deepseek-chat:free',
+    'qwen/qwen-2.5-72b-instruct:free'
+  ];
+
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${key}`,
+    'HTTP-Referer': location.origin && location.origin !== 'null' ? location.origin : 'https://arab-tili-ilova.vercel.app',
+    'X-Title': 'Arab Tili Ilova'
+  };
+
+  let lastErr;
+  for (const model of freeModels) {
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model,
+          max_tokens: 1024,
+          messages
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || data.message || `HTTP ${res.status}`);
+      }
+
+      const reply = data.choices?.[0]?.message?.content || '';
+      if (!reply) throw new Error("Bo'sh javob qaytdi");
+      return reply;
+    } catch (e) {
+      lastErr = new Error(`${model}: ${e.message}`);
+    }
+  }
+  throw lastErr;
 }
 
 async function askAI(prompt, systemPrompt = '') {
@@ -100,34 +140,34 @@ async function askAI(prompt, systemPrompt = '') {
     throw new Error(errors.join(' | '));
   }
 
-  const isGitHub = ai === 'github';
-  const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  const url = isGitHub
-    ? (isLocal ? 'https://models.github.ai/inference/chat/completions' : '/api/github')
-    : 'https://openrouter.ai/api/v1/chat/completions';
-
-  const headers = {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${key}`
-  };
-
-  if (!isGitHub) {
-    headers['HTTP-Referer'] = location.origin && location.origin !== 'null' ? location.origin : 'https://arab-tili-ilova.vercel.app';
-    headers['X-Title'] = 'Arab Tili Ilova';
-  }
-
   const messages = [];
   if (systemPrompt) messages.push({ role: 'system', content: systemPrompt });
   messages.push({ role: 'user', content: prompt });
 
-  const payload = isGitHub
-    ? { key, model: 'openai/gpt-4o', messages }
-    : { model: 'openrouter/auto', max_tokens: 1024, messages };
+  if (ai === 'openrouter') {
+    return await callOpenRouter(key, messages);
+  }
+
+  // GitHub Models (GPT-4o)
+  const isLocal =
+    location.protocol === 'file:' ||
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1';
+  const url = isLocal
+    ? 'https://models.github.ai/inference/chat/completions'
+    : '/api/github';
 
   const res = await fetch(url, {
     method: 'POST',
-    headers,
-    body: JSON.stringify(payload)
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${key}`
+    },
+    body: JSON.stringify({
+      key,
+      model: 'openai/gpt-4o',
+      messages
+    })
   });
 
   const text = await res.text();
@@ -135,16 +175,14 @@ async function askAI(prompt, systemPrompt = '') {
   try {
     data = JSON.parse(text);
   } catch (_) {
-    throw new Error(`Server kutilmagan javob qaytardi (${res.status})`);
+    throw new Error(`Server kutilmagan javob qaytardi (${res.status}): ${text.slice(0, 100)}`);
   }
 
   if (!res.ok) {
-    throw new Error(data.error?.message || data.message || `Server xatosi (${res.status})`);
+    throw new Error(data.error?.message || data.message || `GitHub xatosi (${res.status})`);
   }
 
   const reply = data.choices?.[0]?.message?.content || data.reply || '';
-  if (!reply) {
-    throw new Error("AI bo'sh javob qaytardi");
-  }
+  if (!reply) throw new Error("GitHub AI bo'sh javob qaytardi");
   return reply;
 }
