@@ -86,18 +86,18 @@ async function askAI(prompt, systemPrompt = '') {
   if (ai === 'gemini') {
     const fullText = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
     const statusBar = document.getElementById('aiTestResults');
-    const models = ['gemini-3.8-flash', 'gemini-4-hydro', 'gemini-2.5-flash'];
-    let lastErr;
+    const models = ['gemini-3.8-flash', 'gemini-4-hydro'];
+    const errors = [];
 
     for (const model of models) {
       if (statusBar) statusBar.textContent = `Ulanmoqda: ${model}...`;
       try {
         return await callGemini(model, key, fullText);
       } catch (e) {
-        lastErr = new Error(`${model}: ${e.message}`);
+        errors.push(`${model}: ${e.message}`);
       }
     }
-    throw lastErr;
+    throw new Error(errors.join(' | '));
   }
 
   const isGitHub = ai === 'github';
