@@ -8,6 +8,11 @@ var ORDERED_PROVIDERS = [
   { value: 'openrouter', label: 'OpenRouter Ai', badge: 'AI: OpenRouter Ai' }
 ];
 
+var GEMINI_TEST_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-4-hydro'
+];
+
 var _aiSelectPrepared = false;
 
 function recoverAllKeys() {
@@ -287,10 +292,10 @@ async function callCloudflareProxy(payload) {
 }
 
 async function callGeminiParts(key, parts) {
-  var models = ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
-  var lastErr = 'Gemini xatosi';
-  for (var i = 0; i < models.length; i++) {
-    var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent?key=' + encodeURIComponent(key), {
+  var errors = [];
+  for (var i = 0; i < GEMINI_TEST_MODELS.length; i++) {
+    var modelName = GEMINI_TEST_MODELS[i];
+    var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent?key=' + encodeURIComponent(key), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: parts }] })
@@ -299,9 +304,10 @@ async function callGeminiParts(key, parts) {
     if (r.ok && d.candidates && d.candidates[0] && d.candidates[0].content) {
       return d.candidates[0].content.parts[0].text;
     }
-    lastErr = (d.error && d.error.message) || ('Gemini HTTP ' + r.status);
+    var msg = (d.error && d.error.message) || ('HTTP ' + r.status);
+    errors.push(modelName + ': ' + msg);
   }
-  throw new Error(lastErr);
+  throw new Error(errors.join(' | '));
 }
 
 async function askAI(prompt, systemPrompt) {
