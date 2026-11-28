@@ -1,26 +1,69 @@
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const apiKey = process.env.GITHUB_TOKEN || req.headers['authorization'];
-  if (!apiKey) {
-    return res.status(401).json({ error: 'Missing API key' });
+    return res.status(405).json({ error: { message: 'Faqat POST so‘rovi qabul qilinadi' } });
   }
 
   try {
-    const response = await fetch('https://models.inference.ai.azure.com/chat/completions', {
+    let body = req.body;
+    if (!body) {
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(chunk);
+      }
+      const raw = Buffer.concat(chunks).toString('utf8');
+      body = raw ? JSON.parse(raw) : {};
+    } else if (typeof body === 'string') {
+      body = JSON.parse(body);
+    }
+
+    const { key, messages, model } = body || {};
+
+    if (!key) {
+      return res.status(400).json({ error: { message: 'GitHub Token yuborilmadi' } });
+    }
+
+    const safeMessages =
+      Array.isArray(messages) && messages.length > 0
+        ? messages
+        : [{ role: 'user', content: 'Salom' }];
+
+    const upstream = await fetch('https://models.github.ai/inference/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': apiKey.startsWith('Bearer ') ? apiKey : `Bearer ${apiKey}`
+        'Authorization': `Bearer ${key.trim()}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
       },
-      body: JSON.stringify(req.body)
+      body: JSON.stringify({
+        model: model || 'openai/gpt-4o',
+        messages: safeMessages
+      })
     });
 
-    const data = await response.json();
-    return res.status(response.status).json(data);
-  } catch (error) {
-    return res.status(500).json({ error: error.message });
+    const text = await upstream.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      data = { error: { message: text || `HTTP xatosi (${upstream.status})` } };
+    }
+
+    // GitHub qaytargan asl xato matnini frontend tushunadigan formatga o'tkazish
+    if (!upstream.ok) {
+      const realMessage =
+        data?.error?.message ||
+        (typeof data?.error === 'string' ? data.error : null) ||
+        data?.message ||
+        `GitHub xatosi (${upstream.status})`;
+
+      return res.status(upstream.status).json({
+        error: { message: realMessage }
+      });
+    }
+
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(500).json({ error: { message: err.message || 'Ichki server xatosi' } });
   }
-};
+}
