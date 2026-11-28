@@ -15,7 +15,7 @@
       min-height: 100vh;
     }
     aside {
-      width: 285px;
+      width: 260px;
       background: #ffffff;
       border-right: 1px solid #e2e8f0;
       padding: 16px 14px;
@@ -33,77 +33,39 @@
       gap: 8px;
       margin-bottom: 4px;
     }
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    aside select, aside button.add-btn {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 14px;
     }
-    .control-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #64748b;
-      padding-left: 2px;
-    }
-    .select-action-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .select-action-row select {
-      flex: 1;
-      min-width: 0;
-      padding: 8px 9px;
-      border-radius: 9px;
-      font-size: 13.5px;
+    aside select {
       border: 1px solid #cbd5e1;
       background: #fff;
       color: #0f172a;
-      font-weight: 600;
-      cursor: pointer;
+      font-weight: 500;
     }
-    .mini-btn {
-      width: 34px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 15px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      touch-action: manipulation;
-      user-select: none;
+    .add-btn-row {
+      display: flex;
+      gap: 6px;
     }
-    .mini-btn:active { transform: scale(0.95); }
-    .mini-btn.add {
+    aside button.add-btn {
       background: #0f766e;
-      color: #ffffff;
-      border-color: #0f766e;
+      color: #fff;
+      border: none;
       font-weight: 700;
-      font-size: 18px;
+      cursor: pointer;
+      padding: 9px 8px;
+      font-size: 13px;
     }
-    .mini-btn.edit {
-      background: #f0f9ff;
-      border-color: #bae6fd;
-      color: #0369a1;
-    }
-    .mini-btn.del {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: #dc2626;
+    aside button.add-btn.secondary {
+      background: #0284c7;
     }
     .nav-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
+      margin-top: 6px;
     }
     .nav-item {
       padding: 10px 12px;
@@ -191,73 +153,8 @@
       cursor: pointer;
       font-size: 14px;
     }
-    .btn-danger {
-      background: #dc2626;
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .btn-ghost {
-      background: #e2e8f0;
-      color: #334155;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-    }
     .section-view { display: none; }
     .section-view.active { display: block; }
-
-    /* Ichki Modal Oyna (prompt/confirm o'rniga) */
-    .custom-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
-    }
-    .custom-modal-backdrop.open { display: flex; }
-    .custom-modal {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 18px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
-    }
-    .custom-modal h4 {
-      margin: 0 0 10px;
-      font-size: 16px;
-      color: #0f172a;
-    }
-    .custom-modal p {
-      margin: 0 0 12px;
-      font-size: 14px;
-      color: #475569;
-      line-height: 1.5;
-    }
-    .custom-modal-err {
-      color: #dc2626;
-      font-size: 13px;
-      margin-top: 6px;
-      display: none;
-    }
-    .custom-modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
     @media (max-width: 720px) {
       body { flex-direction: column; }
       aside { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
@@ -268,31 +165,15 @@
 <body>
   <aside>
     <div class="brand">📚 Arab Tili</div>
-
-    <!-- Kitob tanlash va boshqarish -->
-    <div class="control-group">
-      <span class="control-label">Kitob</span>
-      <div class="select-action-row">
-        <select id="bookSelect" title="Kitobni tanlang">
-          <option value="Arab tili">Arab tili</option>
-        </select>
-        <button type="button" class="mini-btn add" id="addGlobalBookBtn" title="Yangi kitob qo‘shish">+</button>
-        <button type="button" class="mini-btn edit" id="editGlobalBookBtn" title="Kitob nomini tahrirlash">✏️</button>
-        <button type="button" class="mini-btn del" id="delGlobalBookBtn" title="Kitobni o‘chirish">🗑️</button>
-      </div>
-    </div>
-
-    <!-- Dars tanlash va boshqarish -->
-    <div class="control-group">
-      <span class="control-label">Dars</span>
-      <div class="select-action-row">
-        <select id="lessonSelect" title="Darsni tanlang">
-          <option value="1-dars">1-dars</option>
-        </select>
-        <button type="button" class="mini-btn add" id="addGlobalLessonBtn" title="Yangi dars qo‘shish">+</button>
-        <button type="button" class="mini-btn edit" id="editGlobalLessonBtn" title="Dars nomini tahrirlash">✏️</button>
-        <button type="button" class="mini-btn del" id="delGlobalLessonBtn" title="Darsni o‘chirish">🗑️</button>
-      </div>
+    <select id="bookSelect">
+      <option value="Arab tili">Arab tili</option>
+    </select>
+    <select id="lessonSelect">
+      <option value="1-dars">1-dars</option>
+    </select>
+    <div class="add-btn-row">
+      <button type="button" class="add-btn secondary" id="addGlobalBookBtn">+ Yangi kitob</button>
+      <button type="button" class="add-btn" id="addGlobalLessonBtn">+ Yangi dars</button>
     </div>
 
     <div class="nav-list">
@@ -413,20 +294,6 @@
     </div>
   </main>
 
-  <!-- Maxsus ichki oyna (Qo'shish, Tahrirlash va O'chirish uchun) -->
-  <div id="appModalBackdrop" class="custom-modal-backdrop">
-    <div class="custom-modal">
-      <h4 id="appModalTitle">Sarlavha</h4>
-      <p id="appModalDesc" style="display:none;"></p>
-      <input type="text" id="appModalInput" class="field-input" placeholder="Nomini kiriting..." />
-      <div id="appModalError" class="custom-modal-err"></div>
-      <div class="custom-modal-actions">
-        <button type="button" class="btn-ghost" id="appModalCancel">Bekor qilish</button>
-        <button type="button" class="btn-primary" id="appModalConfirm">Saqlash</button>
-      </div>
-    </div>
-  </div>
-
   <script src="modules/ai.js?v=133"></script>
   <script>
     var state = {
@@ -457,75 +324,6 @@
     (function initBooksAndLessons() {
       var bookSel = document.getElementById('bookSelect');
       var lessonSel = document.getElementById('lessonSelect');
-
-      // Ichki modal elementlari
-      var backdrop = document.getElementById('appModalBackdrop');
-      var mTitle = document.getElementById('appModalTitle');
-      var mDesc = document.getElementById('appModalDesc');
-      var mInput = document.getElementById('appModalInput');
-      var mErr = document.getElementById('appModalError');
-      var mCancel = document.getElementById('appModalCancel');
-      var mConfirm = document.getElementById('appModalConfirm');
-      var modalHandler = null;
-
-      function openAppModal(opts) {
-        mTitle.textContent = opts.title || '';
-        mErr.style.display = 'none';
-        mErr.textContent = '';
-
-        if (opts.desc) {
-          mDesc.textContent = opts.desc;
-          mDesc.style.display = 'block';
-        } else {
-          mDesc.style.display = 'none';
-        }
-
-        if (opts.showInput) {
-          mInput.style.display = 'block';
-          mInput.value = opts.defaultValue || '';
-          mInput.placeholder = opts.placeholder || '';
-        } else {
-          mInput.style.display = 'none';
-        }
-
-        mConfirm.textContent = opts.confirmText || 'Saqlash';
-        mConfirm.className = opts.isDanger ? 'btn-danger' : 'btn-primary';
-        mConfirm.style.display = opts.hideConfirm ? 'none' : 'inline-block';
-        mCancel.textContent = opts.cancelText || 'Bekor qilish';
-
-        modalHandler = opts.onConfirm || null;
-        backdrop.classList.add('open');
-        if (opts.showInput) {
-          setTimeout(function () { mInput.focus(); mInput.select(); }, 50);
-        }
-      }
-
-      function closeAppModal() {
-        backdrop.classList.remove('open');
-        modalHandler = null;
-      }
-
-      mCancel.onclick = closeAppModal;
-      backdrop.onclick = function (e) {
-        if (e.target === backdrop) closeAppModal();
-      };
-      mConfirm.onclick = function () {
-        if (!modalHandler) { closeAppModal(); return; }
-        var errMsg = modalHandler(mInput.value);
-        if (errMsg) {
-          mErr.textContent = errMsg;
-          mErr.style.display = 'block';
-        } else {
-          closeAppModal();
-        }
-      };
-      mInput.onkeydown = function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          mConfirm.click();
-        }
-      };
-
       var stored = null;
       try {
         stored = JSON.parse(localStorage.getItem('arab_books_map') || 'null');
@@ -550,7 +348,7 @@
         if (lLbl) lLbl.textContent = lessonSel.value;
       }
 
-      function renderBooks(selectedBook, preferredLesson) {
+      function renderBooks(selectedBook) {
         bookSel.innerHTML = '';
         Object.keys(stored).forEach(function (bName) {
           var opt = document.createElement('option');
@@ -559,7 +357,7 @@
           bookSel.appendChild(opt);
         });
         bookSel.value = selectedBook;
-        renderLessons(selectedBook, preferredLesson !== undefined ? preferredLesson : localStorage.getItem('arab_active_lesson'));
+        renderLessons(selectedBook, localStorage.getItem('arab_active_lesson'));
       }
 
       function renderLessons(bookName, preferredLesson) {
@@ -582,12 +380,124 @@
 
       renderBooks(activeBook);
 
-      bookSel.onchange = function () {
+      bookSel.addEventListener('change', function () {
         renderLessons(bookSel.value, null);
-      };
+      });
 
-      lessonSel.onchange = function () {
+      lessonSel.addEventListener('change', function () {
         saveBooksState();
-      };
+      });
 
-      // 1. Ya
+      document.getElementById('addGlobalBookBtn').addEventListener('click', function () {
+        var name = prompt('Yangi kitob nomini kiriting (masalan: Miftahul A\'rob):');
+        if (!name || !name.trim()) return;
+        var cleanBook = name.trim();
+        if (!stored[cleanBook]) {
+          stored[cleanBook] = ['1-dars'];
+        }
+        renderBooks(cleanBook);
+      });
+
+      document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
+        var curBook = bookSel.value;
+        var nextNum = (stored[curBook] ? stored[curBook].length : 0) + 1;
+        var name = prompt('"' + curBook + '" kitobi uchun yangi dars nomini kiriting:', nextNum + '-dars');
+        if (!name || !name.trim()) return;
+        var cleanLesson = name.trim();
+        if (!stored[curBook]) stored[curBook] = [];
+        if (stored[curBook].indexOf(cleanLesson) === -1) {
+          stored[curBook].push(cleanLesson);
+        }
+        renderLessons(curBook, cleanLesson);
+      });
+    })();
+
+    (function initAppShell() {
+      var selAi = document.getElementById('activeAiSelect');
+      if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
+        selAi.value = state.activeAI;
+      }
+      document.getElementById('geminiKey').value = state.keys.gemini;
+      document.getElementById('cohereKey').value = state.keys.cohere;
+      document.getElementById('openrouterKey').value = state.keys.openrouter;
+
+      document.querySelectorAll('.nav-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var tab = btn.getAttribute('data-tab');
+          document.getElementById('pageTitle').textContent = btn.textContent.replace(/^[^\w\d]+/, '').trim();
+          document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
+          var target = document.getElementById('sec-' + tab);
+          if (target) target.classList.add('active');
+        });
+      });
+
+      document.getElementById('saveKeysBtn').addEventListener('click', function () {
+        var aiVal = document.getElementById('activeAiSelect').value;
+        var gVal = document.getElementById('geminiKey').value.trim();
+        var cVal = document.getElementById('cohereKey').value.trim();
+        var oVal = document.getElementById('openrouterKey').value.trim();
+
+        localStorage.setItem('arab_active_ai', aiVal);
+        localStorage.setItem('arab_key_gemini', gVal);
+        localStorage.setItem('arab_key_cohere', cVal);
+        localStorage.setItem('arab_key_openrouter', oVal);
+
+        var cfAccEl = document.getElementById('cfAccountId');
+        var cfTokEl = document.getElementById('cfApiToken');
+        if (cfAccEl) localStorage.setItem('cf_account_id', cfAccEl.value.trim());
+        if (cfTokEl) localStorage.setItem('cf_api_token', cfTokEl.value.trim());
+
+        state.activeAI = aiVal;
+        state.keys.gemini = gVal;
+        state.keys.cohere = cVal;
+        state.keys.openrouter = oVal;
+
+        var res = document.getElementById('aiTestResult');
+        setBoxTone(res, false);
+        res.textContent = 'Sozlamalar saqlandi!';
+      });
+
+      document.getElementById('testAiBtn').addEventListener('click', async function () {
+        var res = document.getElementById('aiTestResult');
+        setBoxTone(res, false);
+        res.textContent = 'Tekshirilmoqda...';
+        try {
+          var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
+          setBoxTone(res, false);
+          res.textContent = ans;
+        } catch (err) {
+          setBoxTone(res, true);
+          res.textContent = 'Xato: ' + (err && err.message ? err.message : String(err));
+        }
+      });
+
+      async function bindQuickAI(btnId, inputId, outId, instruction) {
+        var btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', async function () {
+          var val = (document.getElementById(inputId).value || '').trim();
+          var out = document.getElementById(outId);
+          if (!val) { out.style.color = '#dc2626'; out.textContent = 'Avval matn kiriting.'; return; }
+          out.style.color = '#15803d';
+          out.textContent = 'AI tahlil qilmoqda...';
+          try {
+            out.style.color = '#15803d';
+            out.textContent = await window.askAI(instruction + '\n\n' + val);
+          } catch (e) {
+            out.style.color = '#dc2626';
+            out.textContent = 'Xato: ' + (e && e.message ? e.message : String(e));
+          }
+        });
+      }
+
+      bindQuickAI('checkTransBtn', 'transWorkText', 'transFeedback', 'Quyidagi arabcha matn va tarjimani tekshir, xatolarini tuzatib to‘liq harakatli matn va aniq o‘zbekcha tarjimasini ber:');
+      bindQuickAI('checkExBtn', 'exWorkText', 'exFeedback', 'Quyidagi arab tili mashqi javoblarini tekshir va 100 ballik tizimda bahola:');
+      bindQuickAI('checkSpeakBtn', 'speakWorkText', 'speakFeedback', 'Talabaning arabcha gapirish javobini tekshir, grammatik xatolarini tuzat va davom etish uchun 1 ta savol ber:');
+      bindQuickAI('checkWriteBtn', 'writeWorkText', 'writeFeedback', 'Quyidagi arabcha yozma ishni tekshir, barcha so‘zlarga harakat qo‘y va 100 ballik tizimda bahola:');
+      bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
+    })();
+  </script>
+</body>
+</html>
