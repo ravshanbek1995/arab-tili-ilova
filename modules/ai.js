@@ -12,7 +12,7 @@ function recoverAllKeys() {
     cfToken: localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN
   };
 
-  function scanVal(val, hint) {
+  function scanVal(val) {
     if (!val) return;
     if (typeof val === 'string') {
       var s = val.trim().replace(/^"|"$/g, '');
@@ -22,20 +22,20 @@ function recoverAllKeys() {
         found.cohere = s;
       }
       if (s.startsWith('{') || s.startsWith('[')) {
-        try { scanVal(JSON.parse(s), hint); } catch (e) {}
+        try { scanVal(JSON.parse(s)); } catch (e) {}
       }
     } else if (typeof val === 'object') {
       Object.keys(val).forEach(function (k) {
         if (/cfaccountid|cf_account/i.test(k) && typeof val[k] === 'string' && val[k].trim()) found.cfAccountId = val[k].trim();
         if (/cftoken|cf_api_token|cf_token/i.test(k) && typeof val[k] === 'string' && val[k].trim()) found.cfToken = val[k].trim();
-        scanVal(val[k], k);
+        scanVal(val[k]);
       });
     }
   }
 
   for (var i = 0; i < localStorage.length; i++) {
     var k = localStorage.key(i);
-    if (k) scanVal(localStorage.getItem(k), k);
+    if (k) scanVal(localStorage.getItem(k));
   }
 
   if (found.gemini) localStorage.setItem('arab_key_gemini', found.gemini);
@@ -56,15 +56,13 @@ function applyResultBoxColor(el) {
   var isErr = /^xato\b/i.test(txt) || /exceeded|quota|error|invalid|not found|no longer available/i.test(txt);
 
   if (isErr) {
-    el.style.setProperty('background', '#fef2f2', 'important');
-    el.style.setProperty('background-color', '#fef2f2', 'important');
-    el.style.setProperty('color', '#dc2626', 'important');
-    el.style.setProperty('border', '1px solid #fecaca', 'important');
+    el.style.background = '#fef2f2';
+    el.style.color = '#dc2626';
+    el.style.border = '1px solid #fecaca';
   } else {
-    el.style.setProperty('background', '#f0fdf4', 'important');
-    el.style.setProperty('background-color', '#f0fdf4', 'important');
-    el.style.setProperty('color', '#15803d', 'important');
-    el.style.setProperty('border', '1px solid #bbf7d0', 'important');
+    el.style.background = '#f0fdf4';
+    el.style.color = '#15803d';
+    el.style.border = '1px solid #bbf7d0';
   }
 }
 
@@ -72,13 +70,9 @@ function watchResultBox() {
   var resBox = document.getElementById('aiTestResult');
   if (!resBox || resBox.dataset.observerAttached) return;
   resBox.dataset.observerAttached = '1';
-
   applyResultBoxColor(resBox);
-
   if (typeof MutationObserver !== 'undefined') {
-    var obs = new MutationObserver(function () {
-      applyResultBoxColor(resBox);
-    });
+    var obs = new MutationObserver(function () { applyResultBoxColor(resBox); });
     obs.observe(resBox, { childList: true, characterData: true, subtree: true });
   }
 }
@@ -105,8 +99,8 @@ function syncAllProvidersUI() {
           opt4.textContent = '4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)';
           sel.appendChild(opt4);
         }
-        var savedAi = localStorage.getItem('arab_active_ai');
-        if (savedAi && sel.querySelector('option[value="' + savedAi + '"]')) {
+        var savedAi = localStorage.getItem('arab_active_ai') || 'cloudflare';
+        if (sel.querySelector('option[value="' + savedAi + '"]')) {
           sel.value = savedAi;
         }
         _aiSelectPrepared = true;
@@ -469,4 +463,24 @@ function injectMediaOCRPanel() {
     document.getElementById('mediaOcrCopy').onclick = function () {
       var outEl = document.getElementById('mediaOcrOutput');
       outEl.select();
-      navigator.clipboard && na
+      navigator.clipboard && navigator.clipboard.writeText(outEl.value);
+      document.getElementById('mediaOcrStatus').textContent = 'Nusxa olindi!';
+    };
+  } catch (e) {}
+}
+
+function runInitialSetup() {
+  syncAllProvidersUI();
+  injectMediaOCRPanel();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', runInitialSetup);
+} else {
+  runInitialSetup();
+}
+
+setTimeout(runInitialSetup, 800);
+
+window.askAI = askAI;
+window.processMediaWithAI = processMediaWithAI;
