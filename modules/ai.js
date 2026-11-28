@@ -2,10 +2,10 @@ var DEFAULT_CF_ACCOUNT = 'e99cebbde4f53e5e1c626b185c06fea8';
 var DEFAULT_CF_TOKEN = 'cfut_j8HnwzRI4Gbtj3Sz9bR0iuw3Ftj6b3kuBl1sXP0c32acb92a';
 
 var ORDERED_PROVIDERS = [
-  { value: 'cloudflare', label: '1. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)', badge: 'AI: Cloudflare' },
-  { value: 'gemini', label: '2. Google Gemini — 2.5 Flash (bepul)', badge: 'AI: Gemini' },
-  { value: 'cohere', label: '3. Cohere — Command (bepul)', badge: 'AI: Cohere' },
-  { value: 'openrouter', label: '4. OpenRouter — Free modellar (bepul)', badge: 'AI: OpenRouter' }
+  { value: 'cloudflare', label: 'Cloudflars Ai', badge: 'AI: Cloudflars Ai' },
+  { value: 'gemini', label: 'Gemini Ai', badge: 'AI: Gemini Ai' },
+  { value: 'cohere', label: 'Cohere Ai', badge: 'AI: Cohere Ai' },
+  { value: 'openrouter', label: 'OpenRouter Ai', badge: 'AI: OpenRouter Ai' }
 ];
 
 var _aiSelectPrepared = false;
@@ -86,6 +86,17 @@ function watchResultBox() {
   }
 }
 
+function isOrderedSelectCorrect(sel) {
+  if (!sel || sel.options.length !== ORDERED_PROVIDERS.length) return false;
+  for (var i = 0; i < ORDERED_PROVIDERS.length; i++) {
+    var opt = sel.options[i];
+    if (!opt || opt.value !== ORDERED_PROVIDERS[i].value || opt.textContent !== ORDERED_PROVIDERS[i].label) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function rebuildSelectInOrder(sel, preferredValue) {
   var currentVal = preferredValue || sel.value || localStorage.getItem('arab_active_ai') || 'cloudflare';
   sel.innerHTML = '';
@@ -107,25 +118,30 @@ function syncBadgeForProvider(aiValue) {
   var badge = document.getElementById('aiStatusBadge');
   if (!badge) return;
   var found = ORDERED_PROVIDERS.find(function (p) { return p.value === aiValue; });
-  badge.textContent = found ? found.badge : 'AI: Cloudflare';
+  badge.textContent = found ? found.badge : 'AI: Cloudflars Ai';
+}
+
+function cleanupDuplicateCfWraps() {
+  document.querySelectorAll('#cfSettingsWrap').forEach(function (el) {
+    el.remove();
+  });
 }
 
 function syncAllProvidersUI() {
   try {
+    cleanupDuplicateCfWraps();
     var keys = recoverAllKeys();
 
     var selects = Array.from(document.querySelectorAll('select'));
     var sel = selects.find(function (s) {
-      return s.id === 'activeAiSelect' || /gemini|cohere|openrouter|cloudflare|github/i.test(s.textContent || '');
+      return s.id === 'activeAiSelect' || /gemini|cohere|openrouter|cloudflare|cloudflars|github/i.test(s.textContent || '');
     });
 
     if (sel && document.activeElement !== sel) {
       var savedAi = localStorage.getItem('arab_active_ai') || 'cloudflare';
-      if (!_aiSelectPrepared) {
+      if (!_aiSelectPrepared || !isOrderedSelectCorrect(sel)) {
         rebuildSelectInOrder(sel, savedAi);
         _aiSelectPrepared = true;
-      } else if (sel.options.length !== ORDERED_PROVIDERS.length) {
-        rebuildSelectInOrder(sel, savedAi);
       }
 
       if (!sel.dataset.listenerAttached) {
@@ -165,7 +181,6 @@ function syncAllProvidersUI() {
       if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
     }
 
-    // Qat'iy tartib: 1. Cloudflare -> 2. Gemini -> 3. Cohere -> 4. OpenRouter -> Tugmalar -> Natija
     var card = document.getElementById('aiSettingsCard');
     var aiLabel = document.getElementById('activeAiLabel');
     var cfAccLabel = document.getElementById('cfAccountIdLabel');
@@ -244,7 +259,7 @@ function getAllSavedKeys() {
 function getAISettings() {
   var selects = Array.from(document.querySelectorAll('select'));
   var sel = selects.find(function (s) {
-    return s.id === 'activeAiSelect' || /gemini|cohere|openrouter|cloudflare|github/i.test(s.textContent || '');
+    return s.id === 'activeAiSelect' || /gemini|cohere|openrouter|cloudflare|cloudflars|github/i.test(s.textContent || '');
   });
 
   var ai = (sel && sel.value) || localStorage.getItem('arab_active_ai') || 'cloudflare';
