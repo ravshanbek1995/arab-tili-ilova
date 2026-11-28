@@ -260,20 +260,28 @@
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="gemini" selected>1. Google Gemini — 2.5 Flash (bepul)</option>
-          <option value="cohere">2. Cohere — Command (bepul)</option>
-          <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
-          <option value="cloudflare">4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
+          <option value="cloudflare" selected>1. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
+          <option value="gemini">2. Google Gemini — 2.5 Flash (bepul)</option>
+          <option value="cohere">3. Cohere — Command (bepul)</option>
+          <option value="openrouter">4. OpenRouter — Free modellar (bepul)</option>
         </select>
 
-        <!-- Cloudflare Account ID va API Token shu yerda Gemini ustiga joylashadi -->
+        <!-- 1. Cloudflare -->
+        <label class="field-label" id="cfAccountIdLabel">Cloudflare Account ID:</label>
+        <input type="text" id="cfAccountId" class="field-input" placeholder="32 belgili Account ID..." />
 
+        <label class="field-label" id="cfApiTokenLabel">Cloudflare API Token:</label>
+        <input type="password" id="cfApiToken" class="field-input" placeholder="Cloudflare Workers AI Token..." />
+
+        <!-- 2. Gemini -->
         <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
 
+        <!-- 3. Cohere -->
         <label class="field-label" id="cohereKeyLabel">Cohere API kalit:</label>
         <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
 
+        <!-- 4. OpenRouter -->
         <label class="field-label" id="openrouterKeyLabel">OpenRouter API kalit:</label>
         <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
 
@@ -286,16 +294,31 @@
     </div>
   </main>
 
-  <script src="modules/ai.js?v=132"></script>
+  <script src="modules/ai.js?v=133"></script>
   <script>
+    var AI_BADGE_LABELS = {
+      cloudflare: 'AI: Cloudflare',
+      gemini: 'AI: Gemini',
+      cohere: 'AI: Cohere',
+      openrouter: 'AI: OpenRouter'
+    };
+
     var state = {
-      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
+      activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
       keys: {
+        cloudflareAccount: localStorage.getItem('cf_account_id') || '',
+        cloudflareToken: localStorage.getItem('cf_api_token') || '',
         gemini: localStorage.getItem('arab_key_gemini') || '',
         cohere: localStorage.getItem('arab_key_cohere') || '',
         openrouter: localStorage.getItem('arab_key_openrouter') || ''
       }
     };
+
+    function updateAiBadge(aiKey) {
+      var badge = document.getElementById('aiStatusBadge');
+      if (!badge) return;
+      badge.textContent = AI_BADGE_LABELS[aiKey] || 'AI: Cloudflare';
+    }
 
     function setBoxTone(el, isErr) {
       if (!el) return;
@@ -318,6 +341,16 @@
       if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
         selAi.value = state.activeAI;
       }
+      updateAiBadge(state.activeAI);
+
+      if (selAi) {
+        selAi.addEventListener('change', function () {
+          localStorage.setItem('arab_active_ai', selAi.value);
+          state.activeAI = selAi.value;
+          updateAiBadge(selAi.value);
+        });
+      }
+
       document.getElementById('geminiKey').value = state.keys.gemini;
       document.getElementById('cohereKey').value = state.keys.cohere;
       document.getElementById('openrouterKey').value = state.keys.openrouter;
@@ -370,6 +403,7 @@
         state.keys.gemini = gVal;
         state.keys.cohere = cVal;
         state.keys.openrouter = oVal;
+        updateAiBadge(aiVal);
 
         var res = document.getElementById('aiTestResult');
         setBoxTone(res, false);
