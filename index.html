@@ -15,7 +15,7 @@
       min-height: 100vh;
     }
     aside {
-      width: 280px;
+      width: 285px;
       background: #ffffff;
       border-right: 1px solid #e2e8f0;
       padding: 16px 14px;
@@ -64,39 +64,35 @@
       cursor: pointer;
     }
     .mini-btn {
-      width: 32px;
-      height: 34px;
+      width: 34px;
+      height: 36px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
-      font-size: 14px;
+      font-size: 15px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
     }
-    .mini-btn:hover {
-      background: #e2e8f0;
-    }
+    .mini-btn:active { transform: scale(0.95); }
     .mini-btn.add {
       background: #0f766e;
       color: #ffffff;
       border-color: #0f766e;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 18px;
     }
-    .mini-btn.add:hover {
-      background: #0d9488;
-    }
-    .mini-btn.edit:hover {
-      background: #e0f2fe;
-      border-color: #7dd3fc;
+    .mini-btn.edit {
+      background: #f0f9ff;
+      border-color: #bae6fd;
       color: #0369a1;
     }
-    .mini-btn.del:hover {
+    .mini-btn.del {
       background: #fef2f2;
       border-color: #fecaca;
       color: #dc2626;
@@ -195,8 +191,73 @@
       cursor: pointer;
       font-size: 14px;
     }
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-ghost {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
     .section-view { display: none; }
     .section-view.active { display: block; }
+
+    /* Ichki Modal Oyna (prompt/confirm o'rniga) */
+    .custom-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .custom-modal-backdrop.open { display: flex; }
+    .custom-modal {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+    }
+    .custom-modal h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #0f172a;
+    }
+    .custom-modal p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .custom-modal-err {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+    .custom-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     @media (max-width: 720px) {
       body { flex-direction: column; }
       aside { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
@@ -352,6 +413,20 @@
     </div>
   </main>
 
+  <!-- Maxsus ichki oyna (Qo'shish, Tahrirlash va O'chirish uchun) -->
+  <div id="appModalBackdrop" class="custom-modal-backdrop">
+    <div class="custom-modal">
+      <h4 id="appModalTitle">Sarlavha</h4>
+      <p id="appModalDesc" style="display:none;"></p>
+      <input type="text" id="appModalInput" class="field-input" placeholder="Nomini kiriting..." />
+      <div id="appModalError" class="custom-modal-err"></div>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-ghost" id="appModalCancel">Bekor qilish</button>
+        <button type="button" class="btn-primary" id="appModalConfirm">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
   <script src="modules/ai.js?v=133"></script>
   <script>
     var state = {
@@ -382,6 +457,75 @@
     (function initBooksAndLessons() {
       var bookSel = document.getElementById('bookSelect');
       var lessonSel = document.getElementById('lessonSelect');
+
+      // Ichki modal elementlari
+      var backdrop = document.getElementById('appModalBackdrop');
+      var mTitle = document.getElementById('appModalTitle');
+      var mDesc = document.getElementById('appModalDesc');
+      var mInput = document.getElementById('appModalInput');
+      var mErr = document.getElementById('appModalError');
+      var mCancel = document.getElementById('appModalCancel');
+      var mConfirm = document.getElementById('appModalConfirm');
+      var modalHandler = null;
+
+      function openAppModal(opts) {
+        mTitle.textContent = opts.title || '';
+        mErr.style.display = 'none';
+        mErr.textContent = '';
+
+        if (opts.desc) {
+          mDesc.textContent = opts.desc;
+          mDesc.style.display = 'block';
+        } else {
+          mDesc.style.display = 'none';
+        }
+
+        if (opts.showInput) {
+          mInput.style.display = 'block';
+          mInput.value = opts.defaultValue || '';
+          mInput.placeholder = opts.placeholder || '';
+        } else {
+          mInput.style.display = 'none';
+        }
+
+        mConfirm.textContent = opts.confirmText || 'Saqlash';
+        mConfirm.className = opts.isDanger ? 'btn-danger' : 'btn-primary';
+        mConfirm.style.display = opts.hideConfirm ? 'none' : 'inline-block';
+        mCancel.textContent = opts.cancelText || 'Bekor qilish';
+
+        modalHandler = opts.onConfirm || null;
+        backdrop.classList.add('open');
+        if (opts.showInput) {
+          setTimeout(function () { mInput.focus(); mInput.select(); }, 50);
+        }
+      }
+
+      function closeAppModal() {
+        backdrop.classList.remove('open');
+        modalHandler = null;
+      }
+
+      mCancel.onclick = closeAppModal;
+      backdrop.onclick = function (e) {
+        if (e.target === backdrop) closeAppModal();
+      };
+      mConfirm.onclick = function () {
+        if (!modalHandler) { closeAppModal(); return; }
+        var errMsg = modalHandler(mInput.value);
+        if (errMsg) {
+          mErr.textContent = errMsg;
+          mErr.style.display = 'block';
+        } else {
+          closeAppModal();
+        }
+      };
+      mInput.onkeydown = function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          mConfirm.click();
+        }
+      };
+
       var stored = null;
       try {
         stored = JSON.parse(localStorage.getItem('arab_books_map') || 'null');
@@ -438,190 +582,12 @@
 
       renderBooks(activeBook);
 
-      bookSel.addEventListener('change', function () {
+      bookSel.onchange = function () {
         renderLessons(bookSel.value, null);
-      });
+      };
 
-      lessonSel.addEventListener('change', function () {
+      lessonSel.onchange = function () {
         saveBooksState();
-      });
+      };
 
-      // 1. Yangi kitob qo'shish
-      document.getElementById('addGlobalBookBtn').addEventListener('click', function () {
-        var name = prompt('Yangi kitob nomini kiriting (masalan: Miftahul A\'rob):');
-        if (!name || !name.trim()) return;
-        var cleanBook = name.trim();
-        if (!stored[cleanBook]) {
-          stored[cleanBook] = ['1-dars'];
-        }
-        renderBooks(cleanBook, '1-dars');
-      });
-
-      // 2. Kitob nomini tahrirlash
-      document.getElementById('editGlobalBookBtn').addEventListener('click', function () {
-        var oldBook = bookSel.value;
-        var newName = prompt('Kitob nomini tahrirlash:', oldBook);
-        if (!newName || !newName.trim() || newName.trim() === oldBook) return;
-        var cleanNew = newName.trim();
-        if (stored[cleanNew]) {
-          alert('Bu nomdagi kitob allaqachon mavjud!');
-          return;
-        }
-        var rebuilt = {};
-        Object.keys(stored).forEach(function (k) {
-          rebuilt[k === oldBook ? cleanNew : k] = stored[k];
-        });
-        stored = rebuilt;
-        renderBooks(cleanNew, lessonSel.value);
-      });
-
-      // 3. Kitobni o'chirish
-      document.getElementById('delGlobalBookBtn').addEventListener('click', function () {
-        var keys = Object.keys(stored);
-        if (keys.length <= 1) {
-          alert('Kamida bitta kitob qolishi kerak! Avval boshqa kitob qo‘shing.');
-          return;
-        }
-        var curBook = bookSel.value;
-        if (!confirm('"' + curBook + '" kitobini va undagi barcha darslarni o‘chirishni tasdiqlaysizmi?')) return;
-        delete stored[curBook];
-        var nextBook = Object.keys(stored)[0];
-        renderBooks(nextBook, null);
-      });
-
-      // 4. Yangi dars qo'shish
-      document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
-        var curBook = bookSel.value;
-        var nextNum = (stored[curBook] ? stored[curBook].length : 0) + 1;
-        var name = prompt('"' + curBook + '" kitobi uchun yangi dars nomini kiriting:', nextNum + '-dars');
-        if (!name || !name.trim()) return;
-        var cleanLesson = name.trim();
-        if (!stored[curBook]) stored[curBook] = [];
-        if (stored[curBook].indexOf(cleanLesson) === -1) {
-          stored[curBook].push(cleanLesson);
-        }
-        renderLessons(curBook, cleanLesson);
-      });
-
-      // 5. Dars nomini tahrirlash
-      document.getElementById('editGlobalLessonBtn').addEventListener('click', function () {
-        var curBook = bookSel.value;
-        var oldLesson = lessonSel.value;
-        var list = stored[curBook] || [];
-        var idx = list.indexOf(oldLesson);
-        if (idx === -1) return;
-        var newName = prompt('Dars nomini tahrirlash:', oldLesson);
-        if (!newName || !newName.trim() || newName.trim() === oldLesson) return;
-        var cleanNew = newName.trim();
-        if (list.indexOf(cleanNew) !== -1) {
-          alert('Bu nomdagi dars allaqachon mavjud!');
-          return;
-        }
-        list[idx] = cleanNew;
-        renderLessons(curBook, cleanNew);
-      });
-
-      // 6. Darsni o'chirish
-      document.getElementById('delGlobalLessonBtn').addEventListener('click', function () {
-        var curBook = bookSel.value;
-        var curLesson = lessonSel.value;
-        var list = stored[curBook] || [];
-        if (list.length <= 1) {
-          alert('Har bir kitobda kamida bitta dars bo‘lishi kerak!');
-          return;
-        }
-        if (!confirm('"' + curLesson + '" darsini o‘chirishni tasdiqlaysizmi?')) return;
-        stored[curBook] = list.filter(function (item) { return item !== curLesson; });
-        renderLessons(curBook, stored[curBook][0]);
-      });
-    })();
-
-    (function initAppShell() {
-      var selAi = document.getElementById('activeAiSelect');
-      if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
-        selAi.value = state.activeAI;
-      }
-      document.getElementById('geminiKey').value = state.keys.gemini;
-      document.getElementById('cohereKey').value = state.keys.cohere;
-      document.getElementById('openrouterKey').value = state.keys.openrouter;
-
-      document.querySelectorAll('.nav-item').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          var tab = btn.getAttribute('data-tab');
-          document.getElementById('pageTitle').textContent = btn.textContent.replace(/^[^\w\d]+/, '').trim();
-          document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
-          var target = document.getElementById('sec-' + tab);
-          if (target) target.classList.add('active');
-        });
-      });
-
-      document.getElementById('saveKeysBtn').addEventListener('click', function () {
-        var aiVal = document.getElementById('activeAiSelect').value;
-        var gVal = document.getElementById('geminiKey').value.trim();
-        var cVal = document.getElementById('cohereKey').value.trim();
-        var oVal = document.getElementById('openrouterKey').value.trim();
-
-        localStorage.setItem('arab_active_ai', aiVal);
-        localStorage.setItem('arab_key_gemini', gVal);
-        localStorage.setItem('arab_key_cohere', cVal);
-        localStorage.setItem('arab_key_openrouter', oVal);
-
-        var cfAccEl = document.getElementById('cfAccountId');
-        var cfTokEl = document.getElementById('cfApiToken');
-        if (cfAccEl) localStorage.setItem('cf_account_id', cfAccEl.value.trim());
-        if (cfTokEl) localStorage.setItem('cf_api_token', cfTokEl.value.trim());
-
-        state.activeAI = aiVal;
-        state.keys.gemini = gVal;
-        state.keys.cohere = cVal;
-        state.keys.openrouter = oVal;
-
-        var res = document.getElementById('aiTestResult');
-        setBoxTone(res, false);
-        res.textContent = 'Sozlamalar saqlandi!';
-      });
-
-      document.getElementById('testAiBtn').addEventListener('click', async function () {
-        var res = document.getElementById('aiTestResult');
-        setBoxTone(res, false);
-        res.textContent = 'Tekshirilmoqda...';
-        try {
-          var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
-          setBoxTone(res, false);
-          res.textContent = ans;
-        } catch (err) {
-          setBoxTone(res, true);
-          res.textContent = 'Xato: ' + (err && err.message ? err.message : String(err));
-        }
-      });
-
-      async function bindQuickAI(btnId, inputId, outId, instruction) {
-        var btn = document.getElementById(btnId);
-        if (!btn) return;
-        btn.addEventListener('click', async function () {
-          var val = (document.getElementById(inputId).value || '').trim();
-          var out = document.getElementById(outId);
-          if (!val) { out.style.color = '#dc2626'; out.textContent = 'Avval matn kiriting.'; return; }
-          out.style.color = '#15803d';
-          out.textContent = 'AI tahlil qilmoqda...';
-          try {
-            out.style.color = '#15803d';
-            out.textContent = await window.askAI(instruction + '\n\n' + val);
-          } catch (e) {
-            out.style.color = '#dc2626';
-            out.textContent = 'Xato: ' + (e && e.message ? e.message : String(e));
-          }
-        });
-      }
-
-      bindQuickAI('checkTransBtn', 'transWorkText', 'transFeedback', 'Quyidagi arabcha matn va tarjimani tekshir, xatolarini tuzatib to‘liq harakatli matn va aniq o‘zbekcha tarjimasini ber:');
-      bindQuickAI('checkExBtn', 'exWorkText', 'exFeedback', 'Quyidagi arab tili mashqi javoblarini tekshir va 100 ballik tizimda bahola:');
-      bindQuickAI('checkSpeakBtn', 'speakWorkText', 'speakFeedback', 'Talabaning arabcha gapirish javobini tekshir, grammatik xatolarini tuzat va davom etish uchun 1 ta savol ber:');
-      bindQuickAI('checkWriteBtn', 'writeWorkText', 'writeFeedback', 'Quyidagi arabcha yozma ishni tekshir, barcha so‘zlarga harakat qo‘y va 100 ballik tizimda bahola:');
-      bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
-    })();
-  </script>
-</body>
-</html>
+      // 1. Ya
