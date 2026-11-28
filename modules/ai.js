@@ -86,7 +86,7 @@ async function askAI(prompt, systemPrompt = '') {
   if (ai === 'gemini') {
     const fullText = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
     const statusBar = document.getElementById('aiTestResults');
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const models = ['gemini-3.8-flash', 'gemini-4-hydro', 'gemini-2.5-flash'];
     let lastErr;
 
     for (const model of models) {
