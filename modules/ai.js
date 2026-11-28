@@ -99,20 +99,18 @@ function syncAllProvidersUI() {
           { value: 'cohere', text: 'Cohere Command Ai' },
           { value: 'openrouter', text: 'OpenRouter Ai' }
         ];
+        sel.innerHTML = '';
         desiredOpts.forEach(function (item) {
-          var existingOpt = sel.querySelector('option[value="' + item.value + '"]');
-          if (existingOpt) {
-            existingOpt.textContent = item.text;
-          } else {
-            var opt = document.createElement('option');
-            opt.value = item.value;
-            opt.textContent = item.text;
-            sel.appendChild(opt);
-          }
+          var opt = document.createElement('option');
+          opt.value = item.value;
+          opt.textContent = item.text;
+          sel.appendChild(opt);
         });
-        var savedAi = localStorage.getItem('arab_active_ai');
-        if (savedAi && sel.querySelector('option[value="' + savedAi + '"]')) {
+        var savedAi = localStorage.getItem('arab_active_ai') || 'cloudflare';
+        if (sel.querySelector('option[value="' + savedAi + '"]')) {
           sel.value = savedAi;
+        } else {
+          sel.value = 'cloudflare';
         }
         _aiSelectPrepared = true;
       }
@@ -484,4 +482,7 @@ function injectMediaOCRPanel() {
         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
           '<input type="file" id="mediaOcrFile" accept="image/*,audio/*,.mp3,.wav,.m4a,.jpg,.jpeg,.png" style="font-size:13px;max-width:210px;" />' +
           '<button type="button" id="mediaOcrBtn" style="background:#15803d;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Matnga o‘girish</button>' +
-          '<button type="button" id="mediaOcrCopy" style="display:none;background:#0369a1;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weigh
+          '<button type="button" id="mediaOcrCopy" style="display:none;background:#0369a1;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Nusxa olish</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="me
