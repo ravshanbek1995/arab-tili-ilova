@@ -183,7 +183,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare Workers Ai</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -260,13 +260,13 @@
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="cloudflare" selected>Cloudflare Workers Ai</option>
-          <option value="gemini">Google Gemini Ai</option>
-          <option value="cohere">Cohere Command Ai</option>
-          <option value="openrouter">OpenRouter Ai</option>
+          <option value="gemini" selected>1. Google Gemini — 2.5 Flash (bepul)</option>
+          <option value="cohere">2. Cohere — Command (bepul)</option>
+          <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
+          <option value="cloudflare">4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
         </select>
 
-        <!-- Cloudflare maydonlari js orqali Gemini maydonidan yuqoriga joylashtiriladi -->
+        <!-- Cloudflare Account ID va API Token shu yerda Gemini ustiga joylashadi -->
 
         <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
@@ -281,15 +281,15 @@
           <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
           <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
         </div>
-        <div id="aiTestResult" style="margin-top:12px;padding:10px;border-radius:8px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;display:none;font-weight:600;white-space:pre-wrap;"></div>
+        <div id="aiTestResult" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;display:none;font-weight:500;line-height:1.55;white-space:pre-wrap;"></div>
       </div>
     </div>
   </main>
 
-  <script src="modules/ai.js?v=130"></script>
+  <script src="modules/ai.js?v=132"></script>
   <script>
     var state = {
-      activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
+      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
       keys: {
         gemini: localStorage.getItem('arab_key_gemini') || '',
         cohere: localStorage.getItem('arab_key_cohere') || '',
@@ -301,43 +301,23 @@
       if (!el) return;
       el.style.display = 'block';
       if (isErr) {
-        el.style.background = '#fef2f2';
-        el.style.color = '#dc2626';
-        el.style.border = '1px solid #fecaca';
+        el.style.setProperty('background', '#fef2f2', 'important');
+        el.style.setProperty('background-color', '#fef2f2', 'important');
+        el.style.setProperty('color', '#dc2626', 'important');
+        el.style.setProperty('border', '1px solid #fecaca', 'important');
       } else {
-        el.style.background = '#f0fdf4';
-        el.style.color = '#15803d';
-        el.style.border = '1px solid #bbf7d0';
+        el.style.setProperty('background', '#f0fdf4', 'important');
+        el.style.setProperty('background-color', '#f0fdf4', 'important');
+        el.style.setProperty('color', '#15803d', 'important');
+        el.style.setProperty('border', '1px solid #bbf7d0', 'important');
       }
-    }
-
-    function updateHeaderBadge(aiVal) {
-      var badge = document.getElementById('aiStatusBadge');
-      if (!badge) return;
-      var labels = {
-        cloudflare: 'Cloudflare Workers Ai',
-        gemini: 'Google Gemini Ai',
-        cohere: 'Cohere Command Ai',
-        openrouter: 'OpenRouter Ai'
-      };
-      badge.textContent = 'AI: ' + (labels[aiVal] || 'Cloudflare Workers Ai');
     }
 
     (function initAppShell() {
       var selAi = document.getElementById('activeAiSelect');
-      if (selAi) {
-        if (!selAi.querySelector('option[value="' + state.activeAI + '"]')) {
-          state.activeAI = 'cloudflare';
-        }
+      if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
         selAi.value = state.activeAI;
-        selAi.addEventListener('change', function (e) {
-          state.activeAI = e.target.value;
-          localStorage.setItem('arab_active_ai', state.activeAI);
-          updateHeaderBadge(state.activeAI);
-        });
       }
-      updateHeaderBadge(state.activeAI);
-
       document.getElementById('geminiKey').value = state.keys.gemini;
       document.getElementById('cohereKey').value = state.keys.cohere;
       document.getElementById('openrouterKey').value = state.keys.openrouter;
@@ -390,7 +370,6 @@
         state.keys.gemini = gVal;
         state.keys.cohere = cVal;
         state.keys.openrouter = oVal;
-        updateHeaderBadge(aiVal);
 
         var res = document.getElementById('aiTestResult');
         setBoxTone(res, false);
