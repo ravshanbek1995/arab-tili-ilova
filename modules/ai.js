@@ -52,11 +52,11 @@ function setResultBoxStyle(el, isError) {
   el.style.display = 'block';
   if (isError) {
     el.style.background = '#fef2f2';
-    el.style.color = '#991b1b';
+    el.style.color = '#dc2626';
     el.style.border = '1px solid #fecaca';
   } else {
     el.style.background = '#f0fdf4';
-    el.style.color = '#166534';
+    el.style.color = '#15803d';
     el.style.border = '1px solid #bbf7d0';
   }
 }
@@ -434,7 +434,7 @@ function injectMediaOCRPanel() {
       var copyBtn = document.getElementById('mediaOcrCopy');
 
       if (!fileInp.files || !fileInp.files[0]) {
-        statusEl.style.color = '#b91c1c';
+        statusEl.style.color = '#dc2626';
         statusEl.textContent = 'Avval JPG rasm yoki MP3 audio faylni tanlang.';
         return;
       }
@@ -451,7 +451,7 @@ function injectMediaOCRPanel() {
         copyBtn.style.display = 'inline-block';
         statusEl.textContent = 'Tayyor! Matnni ko‘chirib dars bo‘limlariga qo‘yishingiz mumkin.';
       } catch (err) {
-        statusEl.style.color = '#b91c1c';
+        statusEl.style.color = '#dc2626';
         statusEl.textContent = 'Xato: ' + err.message;
       }
     };
@@ -476,7 +476,4 @@ if (document.readyState === 'loading') {
   runInitialSetup();
 }
 
-setTimeout(runInitialSetup, 800);
-
-window.askAI = askAI;
-window.processMediaWithAI = processMediaWithAI;
+setTi
