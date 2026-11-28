@@ -1,11 +1,22 @@
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: { message: 'Faqat POST so‘rovi qabul qilinadi' } });
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const { key, messages, model } = body;
+    let body = req.body;
+    if (!body) {
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(chunk);
+      }
+      const raw = Buffer.concat(chunks).toString('utf8');
+      body = raw ? JSON.parse(raw) : {};
+    } else if (typeof body === 'string') {
+      body = JSON.parse(body);
+    }
+
+    const { key, messages, model } = body || {};
 
     if (!key) {
       return res.status(400).json({ error: { message: 'GitHub Token yuborilmadi' } });
@@ -36,4 +47,4 @@ module.exports = async (req, res) => {
   } catch (err) {
     return res.status(500).json({ error: { message: err.message || 'Server xatosi' } });
   }
-};
+}
