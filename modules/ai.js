@@ -1,6 +1,13 @@
 var DEFAULT_CF_ACCOUNT = 'e99cebbde4f53e5e1c626b185c06fea8';
 var DEFAULT_CF_TOKEN = 'cfut_j8HnwzRI4Gbtj3Sz9bR0iuw3Ftj6b3kuBl1sXP0c32acb92a';
 
+var ORDERED_PROVIDERS = [
+  { value: 'cloudflare', label: '1. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)', badge: 'AI: Cloudflare' },
+  { value: 'gemini', label: '2. Google Gemini — 2.5 Flash (bepul)', badge: 'AI: Gemini' },
+  { value: 'cohere', label: '3. Cohere — Command (bepul)', badge: 'AI: Cohere' },
+  { value: 'openrouter', label: '4. OpenRouter — Free modellar (bepul)', badge: 'AI: OpenRouter' }
+];
+
 var _aiSelectPrepared = false;
 
 function recoverAllKeys() {
@@ -79,6 +86,30 @@ function watchResultBox() {
   }
 }
 
+function rebuildSelectInOrder(sel, preferredValue) {
+  var currentVal = preferredValue || sel.value || localStorage.getItem('arab_active_ai') || 'cloudflare';
+  sel.innerHTML = '';
+  ORDERED_PROVIDERS.forEach(function (item) {
+    var opt = document.createElement('option');
+    opt.value = item.value;
+    opt.textContent = item.label;
+    sel.appendChild(opt);
+  });
+  if (sel.querySelector('option[value="' + currentVal + '"]')) {
+    sel.value = currentVal;
+  } else {
+    sel.value = 'cloudflare';
+  }
+  localStorage.setItem('arab_active_ai', sel.value);
+}
+
+function syncBadgeForProvider(aiValue) {
+  var badge = document.getElementById('aiStatusBadge');
+  if (!badge) return;
+  var found = ORDERED_PROVIDERS.find(function (p) { return p.value === aiValue; });
+  badge.textContent = found ? found.badge : 'AI: Cloudflare';
+}
+
 function syncAllProvidersUI() {
   try {
     var keys = recoverAllKeys();
@@ -89,38 +120,38 @@ function syncAllProvidersUI() {
     });
 
     if (sel && document.activeElement !== sel) {
+      var savedAi = localStorage.getItem('arab_active_ai') || 'cloudflare';
       if (!_aiSelectPrepared) {
-        Array.from(sel.options).forEach(function (o) {
-          if (o.value === 'cohere' || /github|gpt-4o|groq|hugging/i.test(o.textContent || '')) {
-            o.textContent = '2. Cohere — Command (bepul)';
-          }
-        });
-        if (!sel.querySelector('option[value="cloudflare"]')) {
-          var opt4 = document.createElement('option');
-          opt4.value = 'cloudflare';
-          opt4.textContent = '4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)';
-          sel.appendChild(opt4);
-        }
-        var savedAi = localStorage.getItem('arab_active_ai');
-        if (savedAi && sel.querySelector('option[value="' + savedAi + '"]')) {
-          sel.value = savedAi;
-        }
+        rebuildSelectInOrder(sel, savedAi);
         _aiSelectPrepared = true;
+      } else if (sel.options.length !== ORDERED_PROVIDERS.length) {
+        rebuildSelectInOrder(sel, savedAi);
       }
 
       if (!sel.dataset.listenerAttached) {
         sel.addEventListener('change', function () {
           localStorage.setItem('arab_active_ai', sel.value);
+          syncBadgeForProvider(sel.value);
         });
         sel.dataset.listenerAttached = '1';
       }
+      syncBadgeForProvider(sel.value);
     }
 
     var inputs = Array.from(document.querySelectorAll('input'));
+    var cfAccInp = document.getElementById('cfAccountId');
+    var cfTokInp = document.getElementById('cfApiToken');
     var gemInp = document.getElementById('geminiKey') || inputs.find(function (i) { return /gemini/i.test(i.id + i.name + i.placeholder); });
     var cohInp = document.getElementById('cohereKey') || inputs.find(function (i) { return /cohere/i.test(i.id + i.name + i.placeholder); });
     var orInp = document.getElementById('openrouterKey') || inputs.find(function (i) { return /sk-or|openrouter/i.test(i.id + i.name + i.placeholder); });
 
+    if (cfAccInp && document.activeElement !== cfAccInp && !cfAccInp.value && keys.cfAccountId) {
+      cfAccInp.value = keys.cfAccountId;
+    }
+    if (cfTokInp && document.activeElement !== cfTokInp) {
+      cfTokInp.type = 'password';
+      if (!cfTokInp.value && keys.cfToken) cfTokInp.value = keys.cfToken;
+    }
     if (gemInp && document.activeElement !== gemInp) {
       gemInp.type = 'password';
       if (!gemInp.value && keys.gemini) gemInp.value = keys.gemini;
@@ -134,63 +165,46 @@ function syncAllProvidersUI() {
       if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
     }
 
-    // 4792.jpg ko'rinishi: Cloudflare Account ID va API Token Gemini maydonidan yuqorida
-    var cfWrap = document.getElementById('cfSettingsWrap');
-    if (!cfWrap) {
-      cfWrap = document.createElement('div');
-      cfWrap.id = 'cfSettingsWrap';
-      cfWrap.style.cssText = 'margin:10px 0 6px;padding:4px 0;';
-      cfWrap.innerHTML =
-        '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare Account ID:</label>' +
-        '<input type="text" id="cfAccountId" placeholder="32 belgili Account ID..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;font-size:14px;background:#ffffff;color:#0f172a;box-sizing:border-box;" />' +
-        '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare API Token:</label>' +
-        '<input type="password" id="cfApiToken" placeholder="Cloudflare Workers AI Token..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#ffffff;color:#0f172a;box-sizing:border-box;" />';
-    }
-
-    if (gemInp && gemInp.parentElement) {
-      var parent = gemInp.parentElement;
-      var gemLabel = document.getElementById('geminiKeyLabel') || Array.from(parent.querySelectorAll('label')).find(function (lbl) {
-        return lbl.htmlFor === gemInp.id || /gemini/i.test(lbl.textContent || '');
-      });
-      var anchor = gemLabel || gemInp;
-      if (anchor.parentElement === parent && anchor.previousElementSibling !== cfWrap) {
-        parent.insertBefore(cfWrap, anchor);
-      }
-    }
-
+    // Qat'iy tartib: 1. Cloudflare -> 2. Gemini -> 3. Cohere -> 4. OpenRouter -> Tugmalar -> Natija
     var card = document.getElementById('aiSettingsCard');
+    var aiLabel = document.getElementById('activeAiLabel');
+    var cfAccLabel = document.getElementById('cfAccountIdLabel');
+    var cfTokLabel = document.getElementById('cfApiTokenLabel');
+    var gemLabel = document.getElementById('geminiKeyLabel');
     var cohLabel = document.getElementById('cohereKeyLabel');
     var orLabel = document.getElementById('openrouterKeyLabel');
     var actionsRow = document.getElementById('aiActionsRow');
     var resBox = document.getElementById('aiTestResult');
+
     if (card) {
-      if (cohLabel && cohInp && cohLabel.parentElement === card && cohInp.parentElement === card) {
-        card.appendChild(cohLabel);
-        card.appendChild(cohInp);
-      }
-      if (orLabel && orInp && orLabel.parentElement === card && orInp.parentElement === card) {
-        card.appendChild(orLabel);
-        card.appendChild(orInp);
-      }
-      if (actionsRow && actionsRow.parentElement === card) {
-        card.appendChild(actionsRow);
-      }
-      if (resBox && resBox.parentElement === card) {
-        card.appendChild(resBox);
-      }
+      if (aiLabel) card.appendChild(aiLabel);
+      if (sel) card.appendChild(sel);
+
+      if (cfAccLabel) card.appendChild(cfAccLabel);
+      if (cfAccInp) card.appendChild(cfAccInp);
+      if (cfTokLabel) card.appendChild(cfTokLabel);
+      if (cfTokInp) card.appendChild(cfTokInp);
+
+      if (gemLabel) card.appendChild(gemLabel);
+      if (gemInp) card.appendChild(gemInp);
+
+      if (cohLabel) card.appendChild(cohLabel);
+      if (cohInp) card.appendChild(cohInp);
+
+      if (orLabel) card.appendChild(orLabel);
+      if (orInp) card.appendChild(orInp);
+
+      if (actionsRow) card.appendChild(actionsRow);
+      if (resBox) card.appendChild(resBox);
     }
 
-    var accEl = document.getElementById('cfAccountId');
-    var tokEl = document.getElementById('cfApiToken');
-    if (accEl && !accEl.dataset.bound) {
-      accEl.value = keys.cfAccountId;
-      accEl.dataset.bound = '1';
-      accEl.addEventListener('input', function () { localStorage.setItem('cf_account_id', accEl.value.trim()); });
+    if (cfAccInp && !cfAccInp.dataset.bound) {
+      cfAccInp.dataset.bound = '1';
+      cfAccInp.addEventListener('input', function () { localStorage.setItem('cf_account_id', cfAccInp.value.trim()); });
     }
-    if (tokEl && !tokEl.dataset.bound) {
-      tokEl.value = keys.cfToken;
-      tokEl.dataset.bound = '1';
-      tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
+    if (cfTokInp && !cfTokInp.dataset.bound) {
+      cfTokInp.dataset.bound = '1';
+      cfTokInp.addEventListener('input', function () { localStorage.setItem('cf_api_token', cfTokInp.value.trim()); });
     }
 
     watchResultBox();
