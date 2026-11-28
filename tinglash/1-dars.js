@@ -7,9 +7,9 @@ window.TINGLASH_LESSONS['1-dars'] = {
   title: 'اَلدَّرْسُ الْأَوَّلُ • اَلتَّعَارُفُ (1-dars: Tanishuv)',
 
   vocab: [
-    { ar: 'طَالِبٌ — طُلَّابٌ', uz: 'o‘quvchi — o‘quvchilar', cat: 'Ism' },
-    { ar: 'مُعَلِّمٌ — مُعَلِّمُونَ', uz: 'o‘qituvchi — o‘qituvchilar', cat: 'Ism' },
-    { ar: 'صَدِيقٌ — أَصْدِقَاءُ', uz: 'do‘st — do‘stlar', cat: 'Ism' },
+    { ar: 'طَالِبٌ — طُلَّابٌ', uz: "o'quvchi — o'quvchilar", cat: 'Ism' },
+    { ar: 'مُعَلِّمٌ — مُعَلِّمُونَ', uz: "o'qituvchi — o'qituvchilar", cat: 'Ism' },
+    { ar: 'صَدِيقٌ — أَصْدِقَاءُ', uz: "do'st — do'stlar", cat: 'Ism' },
     { ar: 'مَدْرَسَةٌ — مَدَارِسُ', uz: 'maktab — maktablar', cat: 'Ism' },
     { ar: 'فَصْلٌ — فُصُولٌ', uz: 'sinfxona — sinfxonalar', cat: 'Ism' },
     { ar: 'كِتَابٌ — كُتُبٌ', uz: 'kitob — kitoblar', cat: 'Ism' },
@@ -23,10 +23,10 @@ window.TINGLASH_LESSONS['1-dars'] = {
     { ar: 'هَاتِفٌ — هَوَاتِفُ', uz: 'telefon — telefonlar', cat: 'Ism' },
     { ar: 'عُنْوَانٌ — عَنَاوِينُ', uz: 'manzil — manzillar', cat: 'Ism' },
     { ar: 'لُغَةٌ — لُغَاتٌ', uz: 'til — tillar', cat: 'Ism' },
-    { ar: 'سَكَنَ — يَسْكُنُ', uz: 'yashamoq', cat: 'Fe’l' },
-    { ar: 'دَرَسَ — يَدْرُسُ', uz: 'o‘qimoq, o‘rganmoq', cat: 'Fe’l' },
-    { ar: 'تَكَلَّمَ — يَتَكَلَّمُ', uz: 'gaplashmoq', cat: 'Fe’l' },
-    { ar: 'تَعَرَّفَ — يَتَعَرَّفُ', uz: 'tanishmoq', cat: 'Fe’l' }
+    { ar: 'سَكَنَ — يَسْكُنُ', uz: 'yashamoq', cat: "Fe'l" },
+    { ar: 'دَرَسَ — يَدْرُسُ', uz: "o'qimoq, o'rganmoq", cat: "Fe'l" },
+    { ar: 'تَكَلَّمَ — يَتَكَلَّمُ', uz: 'gaplashmoq', cat: "Fe'l" },
+    { ar: 'تَعَرَّفَ — يَتَعَرَّفُ', uz: 'tanishmoq', cat: "Fe'l" }
   ],
 
   exercises: [
@@ -142,15 +142,24 @@ window.TINGLASH_LESSONS['1-dars'] = {
   ]
 };
 
+function escAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 window.renderTinglashLesson = function (lessonId, containerEl) {
   if (!containerEl) return;
   var key = lessonId || '1-dars';
   var lesson = window.TINGLASH_LESSONS[key];
+
   if (!lesson) {
     containerEl.innerHTML =
       '<div class="card">' +
-        '<h3>🎧 4. Tinglash</h3>' +
-        '<p>Tanlangan dars: <strong>' + key + '</strong>. Ushbu dars uchun <code>tinglash/' + key + '.js</code> fayli hali qo‘shilmagan.</p>' +
+      '<h3>4. Tinglash</h3>' +
+      '<p>Tanlangan dars: <strong>' + escAttr(key) + '</strong>. Ushbu dars uchun <code>tinglash/' + escAttr(key) + ".js</code> fayli hali qo'shilmagan.</p>" +
       '</div>';
     return;
   }
@@ -159,72 +168,87 @@ window.renderTinglashLesson = function (lessonId, containerEl) {
   var savedScore = localStorage.getItem(scoreStorageKey) || '';
 
   var vocabHtml = lesson.vocab.map(function (v) {
-    return '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;">' +
+    return (
+      '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;">' +
       '<div style="font-size:17px;font-weight:700;direction:rtl;text-align:right;color:#0f172a;">' + v.ar + '</div>' +
       '<div style="font-size:13px;color:#475569;margin-top:4px;">' + v.uz + ' <span style="color:#0f766e;font-weight:600;">(' + v.cat + ')</span></div>' +
-      '</div>';
+      '</div>'
+    );
   }).join('');
 
   function buildExerciseBody(ex) {
     if (ex.type === 'fillBlank') {
       return ex.items.map(function (it, idx) {
-        return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;direction:rtl;text-align:right;">' +
+        return (
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;direction:rtl;text-align:right;">' +
           '<span style="font-weight:700;min-width:22px;">' + (idx + 1) + '.</span>' +
           '<span>' + it.before + '</span>' +
           '<input type="text" data-fb="' + it.id + '" class="field-input" dir="rtl" style="width:180px;display:inline-block;" placeholder="......" />' +
           '<span>' + it.after + '</span>' +
-          '</div>';
+          '</div>'
+        );
       }).join('');
     }
 
     if (ex.type === 'mcq') {
       return ex.items.map(function (q) {
         var opts = q.options.map(function (o) {
-          return '<label style="display:block;margin:6px 14px 0 0;cursor:pointer;">' +
+          return (
+            '<label style="display:block;margin:6px 14px 0 0;cursor:pointer;">' +
             '<input type="radio" name="' + q.id + '" value="' + o.key + '" /> ' +
             '<strong>(' + o.key + ')</strong> ' + o.text +
-            '</label>';
+            '</label>'
+          );
         }).join('');
-        return '<div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed #e2e8f0;direction:rtl;text-align:right;">' +
+        return (
+          '<div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed #e2e8f0;direction:rtl;text-align:right;">' +
           '<div style="font-weight:700;">' + q.q + '</div>' + opts +
-          '</div>';
+          '</div>'
+        );
       }).join('');
     }
 
     if (ex.type === 'trueFalse') {
       return ex.items.map(function (t) {
-        return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e2e8f0;direction:rtl;text-align:right;">' +
+        return (
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e2e8f0;direction:rtl;text-align:right;">' +
           '<div style="flex:1;min-width:220px;"><strong>' + t.num + '.</strong> ' + t.text + '</div>' +
           '<div style="display:flex;gap:14px;">' +
-            '<label><input type="radio" name="' + t.id + '" value="sahih" /> صَحِيحٌ</label>' +
-            '<label><input type="radio" name="' + t.id + '" value="khata" /> خَطَأٌ</label>' +
+          '<label><input type="radio" name="' + t.id + '" value="sahih" /> صَحِيحٌ</label>' +
+          '<label><input type="radio" name="' + t.id + '" value="khata" /> خَطَأٌ</label>' +
           '</div>' +
-          '</div>';
+          '</div>'
+        );
       }).join('');
     }
 
     if (ex.type === 'wordBox') {
       var rows = ex.items.map(function (w) {
         var opts = '<option value="">-- كَلِمَةٌ --</option>' + ex.words.map(function (word) {
-          return '<option value="' + word + '">' + word + '</option>';
+          return '<option value="' + escAttr(word) + '">' + word + '</option>';
         }).join('');
-        return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;direction:rtl;text-align:right;">' +
+        return (
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;direction:rtl;text-align:right;">' +
           '<strong>' + w.num + '.</strong>' +
           '<span>' + w.before + '</span>' +
           '<select data-wb="' + w.id + '" class="field-input" dir="rtl" style="width:150px;display:inline-block;">' + opts + '</select>' +
           '<span>' + w.after + '</span>' +
-          '</div>';
+          '</div>'
+        );
       }).join('');
-      return '<div style="padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;margin-bottom:12px;font-size:17px;font-weight:700;direction:rtl;text-align:center;">' +
+      return (
+        '<div style="padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;margin-bottom:12px;font-size:17px;font-weight:700;direction:rtl;text-align:center;">' +
         ex.words.join(' • ') +
-        '</div>' + rows;
+        '</div>' + rows
+      );
     }
 
-    // dictation
-    return '<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:flex-end;direction:rtl;font-size:14px;font-weight:600;margin-bottom:10px;">' +
+    return (
+      '<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:flex-end;direction:rtl;font-size:14px;font-weight:600;margin-bottom:10px;">' +
       ex.rules.map(function (r) { return '<span>' + r + '</span>'; }).join('') +
       '</div>' +
-      '<textarea id="tinglashDictationInput" rows="6" class="field-input" dir="rtl" placeholder="اُكْتُبِ النَّصَّ هُنَا..."></textarea>';
+      '<textarea id="tinglashDictationInput" rows="6" class="field-input" dir="rtl" placeholder="اُكْتُبِ النَّصَّ هُنَا..."></textarea>'
+    );
   }
 
   var exercisesHtml = lesson.exercises.map(function (ex) {
@@ -233,63 +257,60 @@ window.renderTinglashLesson = function (lessonId, containerEl) {
     var savedAudioSrc = localStorage.getItem(audioSrcStorageKey) || ex.defaultAudio || '';
     var savedScriptText = localStorage.getItem(textStorageKey) || '';
 
-    return '<div class="card" data-ex-key="' + ex.key + '">' +
+    return (
+      '<div class="card" data-ex-key="' + ex.key + '">' +
       '<h4 style="margin-top:0;direction:rtl;text-align:right;">' + ex.title + '</h4>' +
       '<p style="direction:rtl;text-align:right;color:#475569;">' + ex.instruction + '</p>' +
 
-      // Mashq uchun alohida audio joylash paneli
       '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:14px;">' +
-        '<div style="font-size:13px;font-weight:700;color:#0f766e;margin-bottom:8px;">🎵 Mashq audio fayli (' + ex.key + ')</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">' +
-          '<input type="text" class="field-input ex-audio-url" data-ex="' + ex.key + '" value="' + savedAudioSrc.replace(/"/g, '&quot;') + '" placeholder="Audio fayl yo‘li yoki URL (masalan: audio/tinglash/a1-01-01.mp3)..." style="flex:1;min-width:220px;" />' +
-          '<label class="btn-secondary" style="cursor:pointer;margin:0;">Audio tanlash' +
-            '<input type="file" accept="audio/*" class="ex-audio-file" data-ex="' + ex.key + '" style="display:none;" />' +
-          '</label>' +
-          '<button type="button" class="btn-primary ex-save-audio" data-ex="' + ex.key + '">Audioni saqlash</button>' +
-        '</div>' +
-        '<audio controls class="ex-audio-player" data-ex="' + ex.key + '" src="' + savedAudioSrc.replace(/"/g, '&quot;') + '" style="width:100%;"></audio>' +
+      '<div style="font-size:13px;font-weight:700;color:#0f766e;margin-bottom:8px;">Mashq audio fayli (' + ex.key + ')</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">' +
+      '<input type="text" class="field-input ex-audio-url" data-ex="' + ex.key + '" value="' + escAttr(savedAudioSrc) + '" placeholder="Audio fayl yo\'li yoki URL (masalan: audio/tinglash/a1-01-01.mp3)..." style="flex:1;min-width:220px;" />' +
+      '<label class="btn-secondary" style="cursor:pointer;margin:0;">Audio tanlash' +
+      '<input type="file" accept="audio/*" class="ex-audio-file" data-ex="' + ex.key + '" style="display:none;" />' +
+      '</label>' +
+      '<button type="button" class="btn-primary ex-save-audio" data-ex="' + ex.key + '">Audioni saqlash</button>' +
+      '</div>' +
+      '<audio controls class="ex-audio-player" data-ex="' + ex.key + '" src="' + escAttr(savedAudioSrc) + '" style="width:100%;"></audio>' +
       '</div>' +
 
-      // Shu mashqqa tegishli matn (transkript) kiritish joyi
       '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px;">' +
-        '<label class="field-label" style="margin:0 0 6px;font-weight:700;color:#92400e;">📝 Shu mashqning audio/tinglash matni (tekshirish faqat shu matnga asoslanadi):</label>' +
-        '<textarea rows="4" class="field-input ex-script-text" data-ex="' + ex.key + '" dir="auto" placeholder="Mashqqa tegishli arabcha/o‘zbekcha tinglash matnini shu yerga kiriting...">' + savedScriptText + '</textarea>' +
+      '<label class="field-label" style="margin:0 0 6px;font-weight:700;color:#92400e;">Shu mashqning audio/tinglash matni (tekshirish faqat shu matnga asoslanadi):</label>' +
+      '<textarea rows="4" class="field-input ex-script-text" data-ex="' + ex.key + '" dir="auto" placeholder="Mashqqa tegishli tinglash matnini shu yerga kiriting...">' + escAttr(savedScriptText) + '</textarea>' +
       '</div>' +
 
-      // Mashq savollari/maydonlari
       buildExerciseBody(ex) +
 
-      // Shu mashqni faqat kiritilgan matn asosida tekshirish tugmasi va natijasi
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">' +
-        '<button type="button" class="btn-secondary ex-check-btn" data-ex="' + ex.key + '">Matn bo‘yicha tekshirish</button>' +
+      '<button type="button" class="btn-secondary ex-check-btn" data-ex="' + ex.key + '">Matn bo\'yicha tekshirish</button>' +
       '</div>' +
       '<div class="ex-check-out" data-ex="' + ex.key + '" style="margin-top:12px;white-space:pre-wrap;line-height:1.7;font-weight:500;"></div>' +
-    '</div>';
+      '</div>'
+    );
   }).join('');
 
   containerEl.innerHTML =
     '<div class="card">' +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-        '<h3 style="margin:0;">🎧 ' + lesson.title + '</h3>' +
-        '<span style="background:#dcfce7;color:#0f766e;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;">' + lesson.level + ' • Fayl: tinglash/' + lesson.id + '.js</span>' +
-      '</div>' +
-      (savedScore ? '<div style="margin-top:10px;font-size:13px;font-weight:700;color:#0f766e;">Saqlangan umumiy natija: ' + savedScore + '</div>' : '') +
+    '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+    '<h3 style="margin:0;">' + lesson.title + '</h3>' +
+    '<span style="background:#dcfce7;color:#0f766e;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;">' + lesson.level + ' • Fayl: tinglash/' + lesson.id + '.js</span>' +
+    '</div>' +
+    (savedScore ? '<div style="margin-top:10px;font-size:13px;font-weight:700;color:#0f766e;">Saqlangan umumiy natija: ' + escAttr(savedScore) + '</div>' : '') +
     '</div>' +
 
     '<div class="card">' +
-      '<h4 style="margin-top:0;">📖 مُفْرَدَاتُ الدَّرْسِ (Dars lug‘ati — audio va matn tekshiruvsiz)</h4>' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">' + vocabHtml + '</div>' +
+    '<h4 style="margin-top:0;">مُفْرَدَاتُ الدَّرْسِ (Dars lug\'ati — audio va matn tekshiruvsiz)</h4>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">' + vocabHtml + '</div>' +
     '</div>' +
 
     exercisesHtml +
 
     '<div class="card">' +
-      '<h4 style="margin-top:0;">💾 Dars natijasini saqlash</h4>' +
-      '<button type="button" class="btn-primary" id="tinglashSaveScoreBtn">Natijani saqlash</button>' +
-      '<div id="tinglashSaveStatus" style="margin-top:10px;font-weight:600;color:#15803d;"></div>' +
+    '<h4 style="margin-top:0;">Dars natijasini saqlash</h4>' +
+    '<button type="button" class="btn-primary" id="tinglashSaveScoreBtn">Natijani saqlash</button>' +
+    '<div id="tinglashSaveStatus" style="margin-top:10px;font-weight:600;color:#15803d;"></div>' +
     '</div>';
 
-  // Har bir mashq uchun audio tanlash, URL saqlash va matnni saqlash
   lesson.exercises.forEach(function (ex) {
     var audioSrcStorageKey = 'tinglash_audio_' + lesson.id + '_' + ex.key;
     var textStorageKey = 'tinglash_script_' + lesson.id + '_' + ex.key;
@@ -340,7 +361,7 @@ window.renderTinglashLesson = function (lessonId, containerEl) {
         var sourceText = ((scriptTa && scriptTa.value) || '').trim();
         if (!sourceText) {
           outBox.style.color = '#dc2626';
-          outBox.textContent = 'Avval shu mashqning tinglash matnini kiriting. Matn bo‘lmasa taxmin qilib tekshirilmaydi.';
+          outBox.textContent = "Avval shu mashqning tinglash matnini kiriting. Matn bo'lmasa taxmin qilib tekshirilmaydi.";
           return;
         }
 
@@ -354,7 +375,7 @@ window.renderTinglashLesson = function (lessonId, containerEl) {
         if (ex.type === 'fillBlank') {
           ex.items.forEach(function (it, idx) {
             var inp = containerEl.querySelector('[data-fb="' + it.id + '"]');
-            answers.push((idx + 1) + ') ' + it.before + '[____]' + it.after + ' -> Javob: ' + (inp && inp.value.trim() ? inp.value.trim() : '(bo‘sh)'));
+            answers.push((idx + 1) + ') ' + it.before + '[____]' + it.after + ' -> Javob: ' + (inp && inp.value.trim() ? inp.value.trim() : "(bo'sh)"));
           });
         } else if (ex.type === 'mcq') {
           ex.items.forEach(function (q) {
@@ -373,22 +394,22 @@ window.renderTinglashLesson = function (lessonId, containerEl) {
           });
         } else if (ex.type === 'dictation') {
           var dictTa = document.getElementById('tinglashDictationInput');
-          answers.push('Yozilgan matn: ' + (dictTa && dictTa.value.trim() ? dictTa.value.trim() : '(bo‘sh)'));
+          answers.push('Yozilgan matn: ' + (dictTa && dictTa.value.trim() ? dictTa.value.trim() : "(bo'sh)"));
         }
 
         outBox.style.color = '#15803d';
         outBox.textContent = 'Kiritilgan matn asosida tekshirilmoqda...';
 
         var strictSystem =
-          'Sen qat’iy tekshiruvchisan. FAqat quyida berilgan TINGLASH MATNI ichidagi fakt va so‘zlarga tayan. ' +
-          'Hech qanday taxmin qilma, tashqi ma’lumot qo‘shma, o‘zingdan fakt o‘ylab topma. ' +
-          'Agar biror javobning to‘g‘ri yoki noto‘g‘riligini TINGLASH MATNI da aniq tasdiqlab bo‘lmasa, "Matnda aniq ko‘rsatilmagan" deb yoz.';
+          "Sen qat'iy tekshiruvchisan. Faqat quyida berilgan TINGLASH MATNI ichidagi fakt va so'zlarga tayan. " +
+          "Hech qanday taxmin qilma, tashqi ma'lumot qo'shma, o'zingdan fakt o'ylab topma. " +
+          'Agar biror javobning to\'g\'ri yoki noto\'g\'riligini TINGLASH MATNI da aniq tasdiqlab bo\'lmasa, "Matnda aniq ko\'rsatilmagan" deb yoz.';
 
         var prompt =
           'MASHQ: ' + ex.title + '\n\n' +
           'TINGLASH MATNI:\n"""\n' + sourceText + '\n"""\n\n' +
-          'O‘QUVCHI JAVOBLARI:\n' + answers.join('\n') + '\n\n' +
-          'Har bir bandni faqat TINGLASH MATNI ga solishtirib to‘g‘ri/noto‘g‘ri ekanini ko‘rsat, xato bo‘lsa matndagi aniq o‘rnini keltir va ball qo‘y.';
+          "O'QUVCHI JAVOBLARI:\n" + answers.join('\n') + '\n\n' +
+          "Har bir bandni faqat TINGLASH MATNI ga solishtirib to'g'ri/noto'g'ri ekanini ko'rsat, xato bo'lsa matndagi aniq o'rnini keltir va ball qo'y.";
 
         try {
           outBox.style.color = '#15803d';
@@ -401,4 +422,5 @@ window.renderTinglashLesson = function (lessonId, containerEl) {
     }
   });
 
-  var saveScoreBtn = document.get
+  var saveScoreBtn = document.getElementById('tinglashSaveScoreBtn');
+  var saveStatusE
