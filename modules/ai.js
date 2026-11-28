@@ -77,6 +77,11 @@ function watchResultBox() {
   }
 }
 
+function isSettingsActive() {
+  var sec = document.getElementById('sec-sozlamalar');
+  return !!(sec && sec.classList.contains('active'));
+}
+
 function syncAllProvidersUI() {
   try {
     var keys = recoverAllKeys();
@@ -132,26 +137,38 @@ function syncAllProvidersUI() {
       if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
     }
 
+    // QIZIL BELGI: Cloudflare Account ID va API Token ni Gemini maydonidan yuqoriga joylashtirish
     var cfWrap = document.getElementById('cfSettingsWrap');
     if (!cfWrap) {
       cfWrap = document.createElement('div');
       cfWrap.id = 'cfSettingsWrap';
-      cfWrap.style.cssText = 'margin:10px 0 8px;padding:10px 0;border-top:1px dashed #cbd5e1;border-bottom:1px dashed #cbd5e1;';
+      cfWrap.style.cssText = 'margin:10px 0 6px;padding:8px 0 4px;';
       cfWrap.innerHTML =
         '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare Account ID:</label>' +
-        '<input type="text" id="cfAccountId" placeholder="32 belgili Account ID..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;box-sizing:border-box;" />' +
+        '<input type="text" id="cfAccountId" placeholder="32 belgili Account ID..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;font-size:14px;box-sizing:border-box;" />' +
         '<label style="display:block;font-size:13px;color:#475569;margin-bottom:4px;">Cloudflare API Token:</label>' +
-        '<input type="password" id="cfApiToken" placeholder="Cloudflare Workers AI Token..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" />';
+        '<input type="password" id="cfApiToken" placeholder="Cloudflare Workers AI Token..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;" />';
     }
 
     if (gemInp && gemInp.parentElement) {
       var parent = gemInp.parentElement;
-      var gemLabel = Array.from(parent.querySelectorAll('label')).find(function (lbl) {
+      var gemLabel = document.getElementById('geminiKeyLabel') || Array.from(parent.querySelectorAll('label')).find(function (lbl) {
         return lbl.htmlFor === gemInp.id || /gemini/i.test(lbl.textContent || '');
       });
       var anchor = gemLabel || gemInp;
       if (anchor.parentElement === parent && anchor.previousElementSibling !== cfWrap) {
         parent.insertBefore(cfWrap, anchor);
+      }
+    }
+
+    // Oxirida Saqlash, AI ni tekshirish va natija qutisi turishini ta'minlash
+    var card = document.getElementById('aiSettingsCard');
+    var actionsRow = document.getElementById('aiActionsRow');
+    var resBox = document.getElementById('aiTestResult');
+    if (card && actionsRow && actionsRow.parentElement === card) {
+      card.appendChild(actionsRow);
+      if (resBox && resBox.parentElement === card) {
+        card.appendChild(resBox);
       }
     }
 
@@ -166,6 +183,12 @@ function syncAllProvidersUI() {
       tokEl.value = keys.cfToken;
       tokEl.dataset.bound = '1';
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
+    }
+
+    // QORA BELGI: Sozlamalar bo'limida JPG/MP3 paneli chiqmasin
+    var ocrBox = document.getElementById('mediaOcrBox');
+    if (ocrBox) {
+      ocrBox.style.display = isSettingsActive() ? 'none' : 'block';
     }
 
     watchResultBox();
@@ -422,17 +445,31 @@ async function processMediaWithAI(file) {
   ]);
 }
 
-function runInitialSetup() {
-  syncAllProvidersUI();
-}
+function injectMediaOCRPanel() {
+  try {
+    if (isSettingsActive()) {
+      var existing = document.getElementById('mediaOcrBox');
+      if (existing) existing.style.display = 'none';
+      return;
+    }
+    if (document.getElementById('mediaOcrBox')) {
+      document.getElementById('mediaOcrBox').style.display = 'block';
+      return;
+    }
+    var mainArea = document.querySelector('main') || document.body;
+    if (!mainArea) return;
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', runInitialSetup);
-} else {
-  runInitialSetup();
-}
-
-setTimeout(runInitialSetup, 800);
-
-window.askAI = askAI;
-window.processMediaWithAI = processMediaWithAI;
+    var box = document.createElement('div');
+    box.id = 'mediaOcrBox';
+    box.style.cssText = 'margin:12px 16px;padding:12px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;font-family:sans-serif;';
+    box.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;">' +
+        '<strong style="color:#166534;font-size:14px;">📷 JPG rasm / 🎧 MP3 audio → Arabcha matn + Harakat</strong>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+          '<input type="file" id="mediaOcrFile" accept="image/*,audio/*,.mp3,.wav,.m4a,.jpg,.jpeg,.png" style="font-size:13px;max-width:210px;" />' +
+          '<button type="button" id="mediaOcrBtn" style="background:#15803d;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Matnga o‘girish</button>' +
+          '<button type="button" id="mediaOcrCopy" style="display:none;background:#0369a1;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">Nusxa olish</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="mediaOcrStatus" style="margin-top:6px;font-size:12px;color:#15803d;"></div>' +
+      '<textarea id="mediaOcrOutput" rows="6" placeholder="Natija shu yerda chiqadi (harakatli arabcha matn + tarjima)..." style="display:none;width:100%;margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;line-height:1.7;box-sizing:border-box;direction:auto;"></text
