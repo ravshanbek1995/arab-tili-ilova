@@ -29,45 +29,70 @@ export default async function handler(req, res) {
         ? messages
         : [{ role: 'user', content: 'Salom' }];
 
-    const upstream = await fetch('https://models.github.ai/inference/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': `Bearer ${finalKey}`,
-        'User-Agent': 'Arab-Tili-Ilova/1.0'
+    const fullModel = model ? (model.includes('/') ? model : `openai/${model}`) : 'openai/gpt-4o';
+    const shortModel = fullModel.replace(/^openai\//i, '');
+
+    const attempts = [
+      {
+        url: 'https://models.github.ai/inference/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${finalKey}`,
+          'User-Agent': 'Arab-Tili-Ilova/1.0',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        payload: { model: fullModel, messages: safeMessages }
       },
-      body: JSON.stringify({
-        model: model || 'openai/gpt-4o',
-        messages: safeMessages
-      })
-    });
+      {
+        url: 'https://models.inference.ai.azure.com/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${finalKey}`
+        },
+        payload: { model: shortModel, messages: safeMessages }
+      }
+    ];
 
-    const text = await upstream.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch (_) {
-      return res.status(502).json({
-        error: {
-          message: `GitHub javobi (${upstream.status}): ${text.trim() || "bo'sh"}`
+    const diagnostics = [];
+
+    for (const attempt of attempts) {
+      try {
+        const upstream = await fetch(attempt.url, {
+          method: 'POST',
+          headers: attempt.headers,
+          body: JSON.stringify(attempt.payload)
+        });
+
+        const text = await upstream.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          const ct = upstream.headers.get('content-type') || 'noma’lum';
+          const reqId = upstream.headers.get('x-github-request-id') || '-';
+          diagnostics.push(`${attempt.url} -> ${upstream.status} (${ct}, id:${reqId}): "${text.trim().slice(0, 60)}"`);
+          continue;
         }
-      });
+
+        if (upstream.ok && data?.choices?.[0]?.message?.content) {
+          return res.status(200).json(data);
+        }
+
+        const errMsg =
+          data?.error?.message ||
+          (typeof data?.error === 'string' ? data.error : null) ||
+          data?.message ||
+          `HTTP ${upstream.status}`;
+        diagnostics.push(`${attempt.url} -> ${errMsg}`);
+      } catch (e) {
+        diagnostics.push(`${attempt.url} -> ${e.message}`);
+      }
     }
 
-    if (!upstream.ok || data?.error) {
-      const realMessage =
-        data?.error?.message ||
-        (typeof data?.error === 'string' ? data.error : null) ||
-        data?.message ||
-        `GitHub API xatosi (${upstream.status})`;
-
-      return res.status(upstream.ok ? 502 : upstream.status).json({
-        error: { message: realMessage }
-      });
-    }
-
-    return res.status(200).json(data);
+    return res.status(502).json({
+      error: { message: diagnostics.join(' | ') }
+    });
   } catch (err) {
     return res.status(500).json({ error: { message: err.message || 'Server xatosi' } });
   }
