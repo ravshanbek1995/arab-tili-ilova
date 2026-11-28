@@ -187,7 +187,7 @@
     <div id="sec-lugat" class="section-view">
       <div class="card">
         <h3>📖 1. Lug‘at</h3>
-        <textarea id="vocabWorkText" rows="6" class="field-input" dir="auto" placeholder="Yangi so‘zlarni kiriting yoki tepadagi JPG paneldan ko‘chirib qo‘ying..."></textarea>
+        <textarea id="vocabWorkText" rows="6" class="field-input" dir="auto" placeholder="Yangi so‘zlarni kiriting yoki JPG paneldan ko‘chirib qo‘ying..."></textarea>
       </div>
     </div>
 
@@ -254,9 +254,9 @@
     </div>
 
     <div id="sec-sozlamalar" class="section-view active">
-      <div class="card">
+      <div class="card" id="aiSettingsCard">
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
-        <label class="field-label">Faol AI tanlash:</label>
+        <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
           <option value="gemini">1. Google Gemini — 2.5 Flash (bepul)</option>
           <option value="cohere">2. Cohere — Command (bepul)</option>
@@ -264,16 +264,18 @@
           <option value="cloudflare" selected>4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
         </select>
 
-        <label class="field-label">Gemini API kalit:</label>
+        <!-- Cloudflare maydonlari js orqali Gemini maydonidan yuqoriga joylashtiriladi -->
+
+        <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
 
-        <label class="field-label">Cohere API kalit:</label>
+        <label class="field-label" id="cohereKeyLabel">Cohere API kalit:</label>
         <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
 
-        <label class="field-label">OpenRouter API kalit:</label>
+        <label class="field-label" id="openrouterKeyLabel">OpenRouter API kalit:</label>
         <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
 
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        <div id="aiActionsRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
           <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
           <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
         </div>
@@ -321,6 +323,7 @@
           document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
           var target = document.getElementById('sec-' + tab);
           if (target) target.classList.add('active');
+          if (typeof syncAllProvidersUI === 'function') syncAllProvidersUI();
         });
       });
 
@@ -350,6 +353,11 @@
         localStorage.setItem('arab_key_gemini', gVal);
         localStorage.setItem('arab_key_cohere', cVal);
         localStorage.setItem('arab_key_openrouter', oVal);
+
+        var cfAccEl = document.getElementById('cfAccountId');
+        var cfTokEl = document.getElementById('cfApiToken');
+        if (cfAccEl) localStorage.setItem('cf_account_id', cfAccEl.value.trim());
+        if (cfTokEl) localStorage.setItem('cf_api_token', cfTokEl.value.trim());
 
         state.activeAI = aiVal;
         state.keys.gemini = gVal;
@@ -401,6 +409,6 @@
       bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
     })();
   </script>
-  <script src="modules/ai.js?v=121"></script>
+  <script src="modules/ai.js?v=125"></script>
 </body>
 </html>
