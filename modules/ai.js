@@ -1,26 +1,68 @@
-module.exports = async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+async function callGemini(model, key, text) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text }] }]
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || 'Gemini xatosi');
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+async function askAI(prompt, systemPrompt = '') {
+  const ai = state.activeAI;
+  const key = state.keys[ai];
+  if (!key) throw new Error('Avval Sozlamalar bo\'limidan kalitlarni kiriting');
+
+  if (ai === 'gemini') {
+    const fullText = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
+    const statusBar = document.getElementById('aiTestResults');
+    const models = ['gemini-3.8-flash', 'gemini-4-hydro'];
+    let lastErr;
+
+    for (const model of models) {
+      if (statusBar) statusBar.textContent = `Ulanmoqda: ${model}...`;
+      try {
+        return await callGemini(model, key, fullText);
+      } catch (e) {
+        lastErr = new Error(`${model}: ${e.message}`);
+      }
+    }
+    throw lastErr;
   }
 
-  const apiKey = process.env.GITHUB_TOKEN || req.headers['authorization'];
-  if (!apiKey) {
-    return res.status(401).json({ error: 'Missing API key' });
+  const isGitHub = ai === 'github';
+  const url = isGitHub
+    ? '/api/github'
+    : 'https://openrouter.ai/api/v1/chat/completions';
+
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${key}`
+  };
+
+  if (!isGitHub) {
+    headers['HTTP-Referer'] = location.origin || 'http://localhost';
+    headers['X-Title'] = 'Arab Tili Ilova';
   }
 
-  try {
-    const response = await fetch('https://models.inference.ai.azure.com/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': apiKey.startsWith('Bearer ') ? apiKey : `Bearer ${apiKey}`
-      },
-      body: JSON.stringify(req.body)
-    });
+  const messages = [];
+  if (systemPrompt) messages.push({ role: 'system', content: systemPrompt });
+  messages.push({ role: 'user', content: prompt });
 
-    const data = await response.json();
-    return res.status(response.status).json(data);
-  } catch (error) {
-    return res.status(500).json({ error: error.message });
-  }
-};
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model: isGitHub ? 'openai/gpt-4o-mini' : 'openrouter/auto',
+      messages
+    })
+  });
+
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || 'Server xatosi');
+  return data.choices?.[0]?.message?.content || '';
+}
