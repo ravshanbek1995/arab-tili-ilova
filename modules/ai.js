@@ -86,7 +86,7 @@ function getAISettings() {
     return /gemini|cohere|openrouter|cloudflare|github/i.test(s.textContent || '');
   });
 
-  var ai = localStorage.getItem('arab_active_ai') || 'cohere';
+  var ai = localStorage.getItem('arab_active_ai') || 'cloudflare';
   if (sel) {
     var optText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
     var txt = (sel.value + ' ' + optText).toLowerCase();
@@ -211,7 +211,7 @@ function fileToBase64(file) {
   });
 }
 
-async function processMediaWithAI(file) {
+async function processMediaWithAI(file, customPrompt) {
   var keys = getAllSavedKeys();
   var info = await fileToBase64(file);
   var isImage = /^image\//i.test(info.mime) || /\.(jpg|jpeg|png|webp)$/i.test(file.name);
@@ -221,9 +221,9 @@ async function processMediaWithAI(file) {
     throw new Error('Faqat JPG/PNG rasm yoki MP3/WAV audio yuklang');
   }
 
-  var taskPrompt = isImage
-    ? 'Ushbu rasmdagi arabcha matnni hech bir so\'zni tushirib qoldirmay aniq ko\'chirib yoz. Barcha arabcha so\'zlarga to\'liq va to\'g\'ri harakat (tashkil) qo\'y. So\'ngra pastidan tabiiy o\'zbek tiliga tarjimasini va asosiy yangi so\'zlar lug\'atini (Ismlar, Fe\'llar, Iboralar) ber.'
-    : 'Ushbu audiodagi arabcha nutqni so\'zma-so\'z tinglab, arab yozuvida to\'liq harakatlar (tashkil) bilan matnga o\'gir. Keyin pastidan aniq o\'zbekcha tarjimasini yoz.';
+  var taskPrompt = customPrompt || (isImage
+    ? 'Ushbu rasmdagi barcha matnni hech bir so\'z yoki raqamni tushirib qoldirmay aniq ko\'chirib yoz. Barcha arabcha so\'zlarga to\'liq harakat (tashkil) qo\'y. Agar bu lug\'at sahifasi bo\'lsa o\'zbekcha tarjimasini ham yonida saqla.'
+    : 'Ushbu audiodagi arabcha nutqni so\'zma-so\'z tinglab, arab yozuvida to\'liq harakatlar (tashkil) bilan matnga o\'gir. Keyin pastidan aniq o\'zbekcha tarjimasini yoz.');
 
   if (keys.cfAccountId && keys.cfToken) {
     try {
