@@ -121,6 +121,8 @@
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
+      background: #ffffff;
+      color: #0f172a;
     }
     .btn-primary {
       background: #0f766e;
@@ -187,7 +189,7 @@
     <div id="sec-lugat" class="section-view">
       <div class="card">
         <h3>📖 1. Lug‘at</h3>
-        <textarea id="vocabWorkText" rows="6" class="field-input" dir="auto" placeholder="Yangi so‘zlarni kiriting yoki JPG paneldan ko‘chirib qo‘ying..."></textarea>
+        <textarea id="vocabWorkText" rows="6" class="field-input" dir="auto" placeholder="Yangi so‘zlarni kiriting..."></textarea>
       </div>
     </div>
 
@@ -258,10 +260,10 @@
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="gemini">1. Google Gemini — 2.5 Flash (bepul)</option>
-          <option value="cohere">2. Cohere — Command (bepul)</option>
-          <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
-          <option value="cloudflare" selected>4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
+          <option value="cloudflare" selected>Cloudflare Workers Ai</option>
+          <option value="gemini">Google Gemini Ai</option>
+          <option value="cohere">Cohere Command Ai</option>
+          <option value="openrouter">OpenRouter Ai</option>
         </select>
 
         <!-- Cloudflare maydonlari js orqali Gemini maydonidan yuqoriga joylashtiriladi -->
@@ -409,6 +411,6 @@
       bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
     })();
   </script>
-  <script src="modules/ai.js?v=125"></script>
+  <script src="modules/ai.js?v=127"></script>
 </body>
 </html>
