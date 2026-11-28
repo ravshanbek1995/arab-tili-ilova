@@ -183,7 +183,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflars Ai</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -260,10 +260,10 @@
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="cloudflare" selected>1. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
-          <option value="gemini">2. Google Gemini — 2.5 Flash (bepul)</option>
-          <option value="cohere">3. Cohere — Command (bepul)</option>
-          <option value="openrouter">4. OpenRouter — Free modellar (bepul)</option>
+          <option value="cloudflare" selected>Cloudflars Ai</option>
+          <option value="gemini">Gemini Ai</option>
+          <option value="cohere">Cohere Ai</option>
+          <option value="openrouter">OpenRouter Ai</option>
         </select>
 
         <!-- 1. Cloudflare -->
@@ -294,13 +294,13 @@
     </div>
   </main>
 
-  <script src="modules/ai.js?v=133"></script>
+  <script src="modules/ai.js?v=135"></script>
   <script>
     var AI_BADGE_LABELS = {
-      cloudflare: 'AI: Cloudflare',
-      gemini: 'AI: Gemini',
-      cohere: 'AI: Cohere',
-      openrouter: 'AI: OpenRouter'
+      cloudflare: 'AI: Cloudflars Ai',
+      gemini: 'AI: Gemini Ai',
+      cohere: 'AI: Cohere Ai',
+      openrouter: 'AI: OpenRouter Ai'
     };
 
     var state = {
@@ -317,7 +317,7 @@
     function updateAiBadge(aiKey) {
       var badge = document.getElementById('aiStatusBadge');
       if (!badge) return;
-      badge.textContent = AI_BADGE_LABELS[aiKey] || 'AI: Cloudflare';
+      badge.textContent = AI_BADGE_LABELS[aiKey] || 'AI: Cloudflars Ai';
     }
 
     function setBoxTone(el, isErr) {
