@@ -15,16 +15,16 @@ async function callGemini(model, key, text) {
 async function askAI(prompt, systemPrompt = '') {
   const ai = state.activeAI;
   const key = state.keys[ai];
-  if (!key) throw new Error('Avval Sozlamalar bo‘limiga tanlangan AI kalitini kiriting.');
+  if (!key) throw new Error('Avval Sozlamalar bo\'limidan kalitlarni kiriting');
 
   if (ai === 'gemini') {
-    const fullText = (systemPrompt ? systemPrompt + '\n\n' : '') + prompt;
-    const statusBox = document.getElementById('aiTestResult');
-    const models = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
+    const fullText = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
+    const statusBar = document.getElementById('aiTestResults');
+    const models = ['gemini-3.8-flash', 'gemini-4-hydro'];
     let lastErr;
 
     for (const model of models) {
-      if (statusBox) statusBox.textContent = `Ulanmoqda: ${model}...`;
+      if (statusBar) statusBar.textContent = `Ulanmoqda: ${model}...`;
       try {
         return await callGemini(model, key, fullText);
       } catch (e) {
@@ -34,16 +34,17 @@ async function askAI(prompt, systemPrompt = '') {
     throw lastErr;
   }
 
-  const isGithub = ai === 'github';
-  const url = isGithub
-    ? 'https://models.github.ai/inference/chat/completions'
+  const isGitHub = ai === 'github';
+  const url = isGitHub
+    ? '/api/github'
     : 'https://openrouter.ai/api/v1/chat/completions';
 
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${key}`
   };
-  if (!isGithub) {
+
+  if (!isGitHub) {
     headers['HTTP-Referer'] = location.origin || 'http://localhost';
     headers['X-Title'] = 'Arab Tili Ilova';
   }
@@ -56,11 +57,12 @@ async function askAI(prompt, systemPrompt = '') {
     method: 'POST',
     headers,
     body: JSON.stringify({
-      model: isGithub ? 'openai/gpt-4o-mini' : 'openrouter/free',
+      model: isGitHub ? 'openai/gpt-4o-mini' : 'openrouter/auto',
       messages
     })
   });
+
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'AI xatosi');
+  if (!res.ok) throw new Error(data.error?.message || 'Server xatosi');
   return data.choices?.[0]?.message?.content || '';
 }
