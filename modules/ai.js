@@ -1,7 +1,7 @@
 var DEFAULT_CF_ACCOUNT = 'e99cebbde4f53e5e1c626b185c06fea8';
 var DEFAULT_CF_TOKEN = 'cfut_j8HnwzRI4Gbtj3Sz9bR0iuw3Ftj6b3kuBl1sXP0c32acb92a';
 
-var _aiUiInitialized = false;
+var _aiSelectPrepared = false;
 
 function recoverAllKeys() {
   var found = {
@@ -56,22 +56,26 @@ function syncAllProvidersUI() {
       return s.id === 'activeAiSelect' || /gemini|cohere|openrouter|cloudflare|github/i.test(s.textContent || '');
     });
 
-    if (sel) {
-      Array.from(sel.options).forEach(function (o) {
-        if (o.value === 'cohere' || /github|gpt-4o|groq|hugging/i.test(o.textContent || '')) {
-          o.textContent = '2. Cohere — Command (bepul)';
+    if (sel && document.activeElement !== sel) {
+      if (!_aiSelectPrepared) {
+        Array.from(sel.options).forEach(function (o) {
+          if (o.value === 'cohere' || /github|gpt-4o|groq|hugging/i.test(o.textContent || '')) {
+            o.textContent = '2. Cohere — Command (bepul)';
+          }
+        });
+        if (!sel.querySelector('option[value="cloudflare"]')) {
+          var opt4 = document.createElement('option');
+          opt4.value = 'cloudflare';
+          opt4.textContent = '4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)';
+          sel.appendChild(opt4);
         }
-      });
-      if (!sel.querySelector('option[value="cloudflare"]')) {
-        var opt4 = document.createElement('option');
-        opt4.value = 'cloudflare';
-        opt4.textContent = '4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)';
-        sel.appendChild(opt4);
+        var savedAi = localStorage.getItem('arab_active_ai');
+        if (savedAi && sel.querySelector('option[value="' + savedAi + '"]')) {
+          sel.value = savedAi;
+        }
+        _aiSelectPrepared = true;
       }
-      var savedAi = localStorage.getItem('arab_active_ai');
-      if (savedAi && sel.querySelector('option[value="' + savedAi + '"]')) {
-        sel.value = savedAi;
-      }
+
       if (!sel.dataset.listenerAttached) {
         sel.addEventListener('change', function () {
           localStorage.setItem('arab_active_ai', sel.value);
@@ -85,15 +89,15 @@ function syncAllProvidersUI() {
     var cohInp = document.getElementById('cohereKey') || inputs.find(function (i) { return /cohere/i.test(i.id + i.name + i.placeholder); });
     var orInp = document.getElementById('openrouterKey') || inputs.find(function (i) { return /sk-or|openrouter/i.test(i.id + i.name + i.placeholder); });
 
-    if (gemInp) {
+    if (gemInp && document.activeElement !== gemInp) {
       gemInp.type = 'password';
       if (!gemInp.value && keys.gemini) gemInp.value = keys.gemini;
     }
-    if (cohInp) {
+    if (cohInp && document.activeElement !== cohInp) {
       cohInp.type = 'password';
       if (!cohInp.value && keys.cohere) cohInp.value = keys.cohere;
     }
-    if (orInp) {
+    if (orInp && document.activeElement !== orInp) {
       orInp.type = 'password';
       if (!orInp.value && keys.openrouter) orInp.value = keys.openrouter;
     }
@@ -119,8 +123,6 @@ function syncAllProvidersUI() {
       accEl.addEventListener('input', function () { localStorage.setItem('cf_account_id', accEl.value.trim()); });
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
     }
-
-    _aiUiInitialized = true;
   } catch (e) {}
 }
 
@@ -435,13 +437,18 @@ function injectMediaOCRPanel() {
   } catch (e) {}
 }
 
-syncAllProvidersUI();
-injectMediaOCRPanel();
-
-setInterval(function () {
-  if (!_aiUiInitialized) syncAllProvidersUI();
+function runInitialSetup() {
+  syncAllProvidersUI();
   injectMediaOCRPanel();
-}, 1500);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', runInitialSetup);
+} else {
+  runInitialSetup();
+}
+
+setTimeout(runInitialSetup, 800);
 
 window.askAI = askAI;
 window.processMediaWithAI = processMediaWithAI;
