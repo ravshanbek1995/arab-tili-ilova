@@ -148,7 +148,6 @@ async function askAI(prompt, systemPrompt = '') {
     return await callOpenRouter(key, messages);
   }
 
-  // GitHub Models (GPT-4o)
   const isLocal =
     location.protocol === 'file:' ||
     location.hostname === 'localhost' ||
