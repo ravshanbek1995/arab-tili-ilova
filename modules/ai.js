@@ -1,6 +1,8 @@
+var DEFAULT_CF_ACCOUNT = 'e99cebbde4f53e5e1c626b185c06fea8';
+var DEFAULT_CF_TOKEN = 'cfut_j8HnwzRI4Gbtj3Sz9bR0iuw3Ftj6b3kuBl1sXP0c32acb92a';
+
 function syncAllProvidersUI() {
   try {
-    // 1. 2-qatorni Cohere nomiga moslash
     document.querySelectorAll('option').forEach(function (opt) {
       if (/github|gpt-4o|groq|hugging/i.test(opt.textContent)) {
         opt.textContent = '2. Cohere — Command (bepul)';
@@ -12,10 +14,9 @@ function syncAllProvidersUI() {
       }
     });
 
-    // 2. Tanlash ro'yxatiga 4-variant (Cloudflare) ni qo'shish
     var selects = Array.from(document.querySelectorAll('select'));
     var sel = selects.find(function (s) {
-      return /gemini|cohere|openrouter|github/i.test(s.textContent || '');
+      return /gemini|cohere|openrouter|cloudflare|github/i.test(s.textContent || '');
     });
     if (sel && !sel.querySelector('option[value="cloudflare"]')) {
       var opt4 = document.createElement('option');
@@ -27,7 +28,6 @@ function syncAllProvidersUI() {
       }
     }
 
-    // 3. Sozlamalar oynasida OpenRouter katagidan keyin Cloudflare maydonlarini qo'shish
     var orInp = document.getElementById('openrouterKey') ||
       Array.from(document.querySelectorAll('input')).find(function (i) {
         return /sk-or|openrouter/i.test(i.id + i.name + i.placeholder);
@@ -48,8 +48,8 @@ function syncAllProvidersUI() {
 
       var accEl = document.getElementById('cfAccountId');
       var tokEl = document.getElementById('cfApiToken');
-      accEl.value = localStorage.getItem('cf_account_id') || '';
-      tokEl.value = localStorage.getItem('cf_api_token') || '';
+      accEl.value = localStorage.getItem('cf_account_id') || DEFAULT_CF_ACCOUNT;
+      tokEl.value = localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN;
 
       accEl.addEventListener('input', function () { localStorage.setItem('cf_account_id', accEl.value.trim()); });
       tokEl.addEventListener('input', function () { localStorage.setItem('cf_api_token', tokEl.value.trim()); });
@@ -65,8 +65,8 @@ function getAllSavedKeys() {
   var cfAccInp = document.getElementById('cfAccountId');
   var cfTokInp = document.getElementById('cfApiToken');
 
-  var cfAcc = (cfAccInp && cfAccInp.value ? cfAccInp.value : localStorage.getItem('cf_account_id') || '').trim();
-  var cfTok = (cfTokInp && cfTokInp.value ? cfTokInp.value : localStorage.getItem('cf_api_token') || '').trim();
+  var cfAcc = (cfAccInp && cfAccInp.value ? cfAccInp.value : localStorage.getItem('cf_account_id') || DEFAULT_CF_ACCOUNT).trim();
+  var cfTok = (cfTokInp && cfTokInp.value ? cfTokInp.value : localStorage.getItem('cf_api_token') || DEFAULT_CF_TOKEN).trim();
   if (cfAcc) localStorage.setItem('cf_account_id', cfAcc);
   if (cfTok) localStorage.setItem('cf_api_token', cfTok);
 
@@ -225,7 +225,6 @@ async function processMediaWithAI(file) {
     ? 'Ushbu rasmdagi arabcha matnni hech bir so\'zni tushirib qoldirmay aniq ko\'chirib yoz. Barcha arabcha so\'zlarga to\'liq va to\'g\'ri harakat (tashkil) qo\'y. So\'ngra pastidan tabiiy o\'zbek tiliga tarjimasini va asosiy yangi so\'zlar lug\'atini (Ismlar, Fe\'llar, Iboralar) ber.'
     : 'Ushbu audiodagi arabcha nutqni so\'zma-so\'z tinglab, arab yozuvida to\'liq harakatlar (tashkil) bilan matnga o\'gir. Keyin pastidan aniq o\'zbekcha tarjimasini yoz.';
 
-  // 1. Cloudflare ulangan bo'lsa, birinchi bo'lib undan foydalanadi (kunlik 10 000 neuron)
   if (keys.cfAccountId && keys.cfToken) {
     try {
       if (isAudio) {
@@ -259,7 +258,6 @@ async function processMediaWithAI(file) {
     } catch (e) {}
   }
 
-  // 2. Rasm uchun zaxira: OpenRouter bepul vision modellari
   if (isImage && keys.openrouter) {
     var visionModels = [
       'qwen/qwen2.5-vl-72b-instruct:free',
@@ -295,7 +293,6 @@ async function processMediaWithAI(file) {
     }
   }
 
-  // 3. Yakuniy zaxira: Google Gemini
   if (!keys.gemini) {
     throw new Error('Cloudflare yoki Gemini kalitlarini kiriting');
   }
