@@ -155,8 +155,8 @@
   <aside>
     <div class="brand">📚 Arab Tili</div>
     <select id="bookSelect">
-      <option value="Bosqichli Arab Tili">Bosqichli Arab Tili</option>
       <option value="Miftahul A'rob">Miftahul A'rob</option>
+      <option value="Bosqichli Arab Tili">Bosqichli Arab Tili</option>
       <option value="Mabdaul Qiroat">Mabdaul Qiroat</option>
     </select>
     <select id="lessonSelect">
@@ -170,17 +170,17 @@
       <button type="button" class="nav-item" data-tab="lugat">📖 1. Lug‘at</button>
       <button type="button" class="nav-item" data-tab="tarjima">🔄 2. Tarjima</button>
       <button type="button" class="nav-item" data-tab="mashqlar">✏️ 3. Mashqlar</button>
-      <button type="button" class="nav-item active" data-tab="tinglash">🎧 4. Tinglash</button>
+      <button type="button" class="nav-item" data-tab="tinglash">🎧 4. Tinglash</button>
       <button type="button" class="nav-item" data-tab="gapirish">🎙️ 5. Gapirish</button>
       <button type="button" class="nav-item" data-tab="kitaba">✍️ 6. Kitaba</button>
       <button type="button" class="nav-item" data-tab="grammatika">📐 7. Grammatika</button>
-      <button type="button" class="nav-item" data-tab="sozlamalar">⚙️ Sozlamalar (AI)</button>
+      <button type="button" class="nav-item active" data-tab="sozlamalar">⚙️ Sozlamalar (AI)</button>
     </div>
   </aside>
 
   <main>
     <div class="topbar">
-      <h1 id="pageTitle">4. Tinglash</h1>
+      <h1 id="pageTitle">Sozlamalar (AI)</h1>
       <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
     </div>
 
@@ -213,7 +213,7 @@
       </div>
     </div>
 
-    <div id="sec-tinglash" class="section-view active">
+    <div id="sec-tinglash" class="section-view">
       <div class="card">
         <h3>🎧 4. Tinglash</h3>
         <p>Tanlangan dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
@@ -253,7 +253,7 @@
       </div>
     </div>
 
-    <div id="sec-sozlamalar" class="section-view">
+    <div id="sec-sozlamalar" class="section-view active">
       <div class="card">
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
         <label class="field-label">Faol AI tanlash:</label>
@@ -277,21 +277,39 @@
           <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
           <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
         </div>
-        <div id="aiTestResult" style="margin-top:12px;padding:10px;border-radius:8px;background:#f0fdf4;color:#15803d;display:none;font-weight:600;white-space:pre-wrap;"></div>
+        <div id="aiTestResult" style="margin-top:12px;padding:10px;border-radius:8px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;display:none;font-weight:600;white-space:pre-wrap;"></div>
       </div>
     </div>
   </main>
 
   <script>
-    var state = { activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare', keys: {} };
+    var state = {
+      activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
+      keys: {
+        gemini: localStorage.getItem('arab_key_gemini') || '',
+        cohere: localStorage.getItem('arab_key_cohere') || '',
+        openrouter: localStorage.getItem('arab_key_openrouter') || ''
+      }
+    };
+
+    function setBoxTone(el, isErr) {
+      if (!el) return;
+      el.style.display = 'block';
+      if (isErr) {
+        el.style.background = '#fef2f2';
+        el.style.color = '#dc2626';
+        el.style.border = '1px solid #fecaca';
+      } else {
+        el.style.background = '#f0fdf4';
+        el.style.color = '#15803d';
+        el.style.border = '1px solid #bbf7d0';
+      }
+    }
 
     (function initAppShell() {
-      var g = localStorage.getItem('arab_key_gemini') || '';
-      var c = localStorage.getItem('arab_key_cohere') || '';
-      var o = localStorage.getItem('arab_key_openrouter') || '';
-      document.getElementById('geminiKey').value = g;
-      document.getElementById('cohereKey').value = c;
-      document.getElementById('openrouterKey').value = o;
+      document.getElementById('geminiKey').value = state.keys.gemini;
+      document.getElementById('cohereKey').value = state.keys.cohere;
+      document.getElementById('openrouterKey').value = state.keys.openrouter;
       document.getElementById('activeAiSelect').value = state.activeAI;
 
       document.querySelectorAll('.nav-item').forEach(function (btn) {
@@ -323,31 +341,36 @@
       });
 
       document.getElementById('saveKeysBtn').addEventListener('click', function () {
-        localStorage.setItem('arab_active_ai', document.getElementById('activeAiSelect').value);
-        localStorage.setItem('arab_key_gemini', document.getElementById('geminiKey').value.trim());
-        localStorage.setItem('arab_key_cohere', document.getElementById('cohereKey').value.trim());
-        localStorage.setItem('arab_key_openrouter', document.getElementById('openrouterKey').value.trim());
+        var aiVal = document.getElementById('activeAiSelect').value;
+        var gVal = document.getElementById('geminiKey').value.trim();
+        var cVal = document.getElementById('cohereKey').value.trim();
+        var oVal = document.getElementById('openrouterKey').value.trim();
+
+        localStorage.setItem('arab_active_ai', aiVal);
+        localStorage.setItem('arab_key_gemini', gVal);
+        localStorage.setItem('arab_key_cohere', cVal);
+        localStorage.setItem('arab_key_openrouter', oVal);
+
+        state.activeAI = aiVal;
+        state.keys.gemini = gVal;
+        state.keys.cohere = cVal;
+        state.keys.openrouter = oVal;
+
         var res = document.getElementById('aiTestResult');
-        res.style.display = 'block';
-        res.style.background = '#f0fdf4';
-        res.style.color = '#15803d';
+        setBoxTone(res, false);
         res.textContent = 'Sozlamalar saqlandi!';
       });
 
       document.getElementById('testAiBtn').addEventListener('click', async function () {
         var res = document.getElementById('aiTestResult');
-        res.style.display = 'block';
-        res.style.background = '#f0fdf4';
-        res.style.color = '#15803d';
+        setBoxTone(res, false);
         res.textContent = 'Tekshirilmoqda...';
         try {
           var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
-          res.style.background = '#f0fdf4';
-          res.style.color = '#15803d';
+          setBoxTone(res, false);
           res.textContent = ans;
         } catch (err) {
-          res.style.background = '#fef2f2';
-          res.style.color = '#dc2626';
+          setBoxTone(res, true);
           res.textContent = 'Xato: ' + err.message;
         }
       });
@@ -378,6 +401,6 @@
       bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
     })();
   </script>
-  <script src="modules/ai.js?v=120"></script>
+  <script src="modules/ai.js?v=121"></script>
 </body>
 </html>
