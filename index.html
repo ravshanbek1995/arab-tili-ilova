@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arab Tili — Shaxsiy Ilova</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">📚 Arab Tili</div>
+      <div class="lesson-box">
+        <select id="bookSelect"></select>
+        <select id="lessonSelect"></select>
+        <button id="addLessonBtn" class="btn-small">+ Yangi dars</button>
+      </div>
+      <nav id="menu"></nav>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <button id="menuToggle" class="icon-btn">☰</button>
+        <h1 id="pageTitle">Lug‘at</h1>
+        <span id="aiBadge" class="badge">AI: Gemini</span>
+      </header>
+      <section id="workspace" class="workspace"></section>
+    </main>
+  </div>
+    <script src="modules/ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
