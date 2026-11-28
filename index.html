@@ -33,7 +33,8 @@
       gap: 8px;
       margin-bottom: 4px;
     }
-    aside select, aside button.add-btn {
+    aside select,
+    aside button.add-btn {
       width: 100%;
       padding: 9px 11px;
       border-radius: 10px;
@@ -41,13 +42,13 @@
     }
     aside select {
       border: 1px solid #cbd5e1;
-      background: #fff;
+      background: #ffffff;
       color: #0f172a;
       font-weight: 500;
     }
     aside button.add-btn {
       background: #0f766e;
-      color: #fff;
+      color: #ffffff;
       border: none;
       font-weight: 700;
       cursor: pointer;
@@ -124,9 +125,9 @@
       background: #ffffff;
       color: #0f172a;
     }
-    .btn-primary {
-      background: #0f766e;
-      color: #fff;
+    .btn-primary,
+    .btn-secondary {
+      color: #ffffff;
       border: none;
       padding: 9px 16px;
       border-radius: 8px;
@@ -134,15 +135,21 @@
       cursor: pointer;
       font-size: 14px;
     }
-    .btn-secondary {
-      background: #0284c7;
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
+    .btn-primary { background: #0f766e; }
+    .btn-secondary { background: #0284c7; }
+    .feedback-box {
+      margin-top: 10px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+    .ai-result-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: none;
+      font-weight: 500;
+      line-height: 1.55;
+      white-space: pre-wrap;
     }
     .section-view { display: none; }
     .section-view.active { display: block; }
@@ -169,21 +176,21 @@
     <button type="button" class="add-btn" id="addGlobalLessonBtn">+ Yangi dars</button>
 
     <div class="nav-list">
-      <button type="button" class="nav-item" data-tab="lugat">📖 1. Lug‘at</button>
-      <button type="button" class="nav-item" data-tab="tarjima">🔄 2. Tarjima</button>
-      <button type="button" class="nav-item" data-tab="mashqlar">✏️ 3. Mashqlar</button>
-      <button type="button" class="nav-item" data-tab="tinglash">🎧 4. Tinglash</button>
-      <button type="button" class="nav-item" data-tab="gapirish">🎙️ 5. Gapirish</button>
-      <button type="button" class="nav-item" data-tab="kitaba">✍️ 6. Kitaba</button>
-      <button type="button" class="nav-item" data-tab="grammatika">📐 7. Grammatika</button>
-      <button type="button" class="nav-item active" data-tab="sozlamalar">⚙️ Sozlamalar (AI)</button>
+      <button type="button" class="nav-item" data-tab="lugat" data-title="1. Lug‘at">📖 1. Lug‘at</button>
+      <button type="button" class="nav-item" data-tab="tarjima" data-title="2. Tarjima">🔄 2. Tarjima</button>
+      <button type="button" class="nav-item" data-tab="mashqlar" data-title="3. Mashqlar">✏️ 3. Mashqlar</button>
+      <button type="button" class="nav-item" data-tab="tinglash" data-title="4. Tinglash">🎧 4. Tinglash</button>
+      <button type="button" class="nav-item" data-tab="gapirish" data-title="5. Gapirish">🎙️ 5. Gapirish</button>
+      <button type="button" class="nav-item" data-tab="kitaba" data-title="6. Kitaba">✍️ 6. Kitaba</button>
+      <button type="button" class="nav-item" data-tab="grammatika" data-title="7. Grammatika">📐 7. Grammatika</button>
+      <button type="button" class="nav-item active" data-tab="sozlamalar" data-title="Sozlamalar (AI)">⚙️ Sozlamalar (AI)</button>
     </div>
   </aside>
 
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflars Ai</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare AI</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -200,7 +207,7 @@
         <div style="margin-top:10px;">
           <button type="button" class="btn-primary" id="checkTransBtn">AI bilan tarjimani tekshirish</button>
         </div>
-        <div id="transFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+        <div id="transFeedback" class="feedback-box"></div>
       </div>
     </div>
 
@@ -211,14 +218,14 @@
         <div style="margin-top:10px;">
           <button type="button" class="btn-primary" id="checkExBtn">AI bilan tekshirish</button>
         </div>
-        <div id="exFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+        <div id="exFeedback" class="feedback-box"></div>
       </div>
     </div>
 
     <div id="sec-tinglash" class="section-view">
       <div class="card">
         <h3>🎧 4. Tinglash</h3>
-        <p>Tanlangan dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
+        <p>Tanlangan dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo‘limni ishga tushiramiz.</p>
       </div>
     </div>
 
@@ -229,7 +236,7 @@
         <div style="margin-top:10px;">
           <button type="button" class="btn-primary" id="checkSpeakBtn">AI bilan suhbatni tekshirish</button>
         </div>
-        <div id="speakFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+        <div id="speakFeedback" class="feedback-box"></div>
       </div>
     </div>
 
@@ -240,7 +247,7 @@
         <div style="margin-top:10px;">
           <button type="button" class="btn-primary" id="checkWriteBtn">AI bilan imlo va harakatni tekshirish</button>
         </div>
-        <div id="writeFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+        <div id="writeFeedback" class="feedback-box"></div>
       </div>
     </div>
 
@@ -251,92 +258,87 @@
         <div style="margin-top:10px;">
           <button type="button" class="btn-primary" id="checkGramBtn">AI bilan e’rob va sarf tahlili</button>
         </div>
-        <div id="gramFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
+        <div id="gramFeedback" class="feedback-box"></div>
       </div>
     </div>
 
     <div id="sec-sozlamalar" class="section-view active">
       <div class="card" id="aiSettingsCard">
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
-        <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
+        <label class="field-label" for="activeAiSelect">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="cloudflare" selected>Cloudflars Ai</option>
-          <option value="gemini">Gemini Ai</option>
-          <option value="cohere">Cohere Ai</option>
-          <option value="openrouter">OpenRouter Ai</option>
+          <option value="cloudflare" selected>Cloudflare AI</option>
+          <option value="gemini">Gemini AI</option>
+          <option value="cohere">Cohere AI</option>
+          <option value="openrouter">OpenRouter AI</option>
         </select>
 
-        <!-- 1. Cloudflare -->
-        <label class="field-label" id="cfAccountIdLabel">Cloudflare Account ID:</label>
+        <label class="field-label" for="cfAccountId">Cloudflare Account ID:</label>
         <input type="text" id="cfAccountId" class="field-input" placeholder="32 belgili Account ID..." />
 
-        <label class="field-label" id="cfApiTokenLabel">Cloudflare API Token:</label>
+        <label class="field-label" for="cfApiToken">Cloudflare API Token:</label>
         <input type="password" id="cfApiToken" class="field-input" placeholder="Cloudflare Workers AI Token..." />
 
-        <!-- 2. Gemini -->
-        <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
+        <label class="field-label" for="geminiKey">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
 
-        <!-- 3. Cohere -->
-        <label class="field-label" id="cohereKeyLabel">Cohere API kalit:</label>
+        <label class="field-label" for="cohereKey">Cohere API kalit:</label>
         <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
 
-        <!-- 4. OpenRouter -->
-        <label class="field-label" id="openrouterKeyLabel">OpenRouter API kalit:</label>
+        <label class="field-label" for="openrouterKey">OpenRouter API kalit:</label>
         <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
 
         <div id="aiActionsRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
           <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
           <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
         </div>
-        <div id="aiTestResult" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;display:none;font-weight:500;line-height:1.55;white-space:pre-wrap;"></div>
+        <div id="aiTestResult" class="ai-result-box"></div>
       </div>
     </div>
   </main>
 
   <script src="modules/ai.js?v=136"></script>
   <script>
-    var AI_BADGE_LABELS = {
-      cloudflare: 'AI: Cloudflars Ai',
-      gemini: 'AI: Gemini Ai',
-      cohere: 'AI: Cohere Ai',
-      openrouter: 'AI: OpenRouter Ai'
-    };
-
-    var state = {
-      activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
-      keys: {
-        cloudflareAccount: localStorage.getItem('cf_account_id') || '',
-        cloudflareToken: localStorage.getItem('cf_api_token') || '',
-        gemini: localStorage.getItem('arab_key_gemini') || '',
-        cohere: localStorage.getItem('arab_key_cohere') || '',
-        openrouter: localStorage.getItem('arab_key_openrouter') || ''
-      }
-    };
-
-    function updateAiBadge(aiKey) {
-      var badge = document.getElementById('aiStatusBadge');
-      if (!badge) return;
-      badge.textContent = AI_BADGE_LABELS[aiKey] || 'AI: Cloudflars Ai';
-    }
-
-    function setBoxTone(el, isErr) {
-      if (!el) return;
-      el.style.display = 'block';
-      if (isErr) {
-        el.style.setProperty('background', '#fef2f2', 'important');
-        el.style.setProperty('background-color', '#fef2f2', 'important');
-        el.style.setProperty('color', '#dc2626', 'important');
-        el.style.setProperty('border', '1px solid #fecaca', 'important');
-      } else {
-        el.style.setProperty('background', '#f0fdf4', 'important');
-        el.style.setProperty('background-color', '#f0fdf4', 'important');
-        el.style.setProperty('color', '#15803d', 'important');
-        el.style.setProperty('border', '1px solid #bbf7d0', 'important');
-      }
-    }
-
     (function initAppShell() {
+      var AI_BADGE_LABELS = {
+        cloudflare: 'AI: Cloudflare AI',
+        gemini: 'AI: Gemini AI',
+        cohere: 'AI: Cohere AI',
+        openrouter: 'AI: OpenRouter AI'
+      };
+
+      var state = {
+        activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
+        keys: {
+          cloudflareAccount: localStorage.getItem('cf_account_id') || '',
+          cloudflareToken: localStorage.getItem('cf_api_token') || '',
+          gemini: localStorage.getItem('arab_key_gemini') || '',
+          cohere: localStorage.getItem('arab_key_cohere') || '',
+          openrouter: localStorage.getItem('arab_key_openrouter') || ''
+        }
+      };
+
+      function updateAiBadge(aiKey) {
+        var badge = document.getElementById('aiStatusBadge');
+        if (badge) {
+          badge.textContent = AI_BADGE_LABELS[aiKey] || AI_BADGE_LABELS.cloudflare;
+        }
+      }
+
+      function setBoxTone(el, isErr) {
+        if (!el) return;
+        el.style.display = 'block';
+        if (isErr) {
+          el.style.background = '#fef2f2';
+          el.style.color = '#dc2626';
+          el.style.border = '1px solid #fecaca';
+        } else {
+          el.style.background = '#f0fdf4';
+          el.style.color = '#15803d';
+          el.style.border = '1px solid #bbf7d0';
+        }
+      }
+
       var selAi = document.getElementById('activeAiSelect');
       if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
         selAi.value = state.activeAI;
@@ -345,12 +347,14 @@
 
       if (selAi) {
         selAi.addEventListener('change', function () {
-          localStorage.setItem('arab_active_ai', selAi.value);
           state.activeAI = selAi.value;
-          updateAiBadge(selAi.value);
+          localStorage.setItem('arab_active_ai', state.activeAI);
+          updateAiBadge(state.activeAI);
         });
       }
 
+      document.getElementById('cfAccountId').value = state.keys.cloudflareAccount;
+      document.getElementById('cfApiToken').value = state.keys.cloudflareToken;
       document.getElementById('geminiKey').value = state.keys.gemini;
       document.getElementById('cohereKey').value = state.keys.cohere;
       document.getElementById('openrouterKey').value = state.keys.openrouter;
@@ -360,7 +364,7 @@
           document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var tab = btn.getAttribute('data-tab');
-          document.getElementById('pageTitle').textContent = btn.textContent.replace(/^[^\w\d]+/, '').trim();
+          document.getElementById('pageTitle').textContent = btn.getAttribute('data-title') || btn.textContent.trim();
           document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
           var target = document.getElementById('sec-' + tab);
           if (target) target.classList.add('active');
@@ -374,32 +378,34 @@
       document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
         var name = prompt('Yangi dars nomini kiriting (masalan: 4-dars):');
         if (!name || !name.trim()) return;
+        var cleanName = name.trim();
         var opt = document.createElement('option');
-        opt.value = name.trim();
-        opt.textContent = name.trim();
+        opt.value = cleanName;
+        opt.textContent = cleanName;
         var sel = document.getElementById('lessonSelect');
         sel.appendChild(opt);
-        sel.value = name.trim();
-        document.getElementById('selectedLessonLabel').textContent = name.trim();
+        sel.value = cleanName;
+        document.getElementById('selectedLessonLabel').textContent = cleanName;
       });
 
       document.getElementById('saveKeysBtn').addEventListener('click', function () {
         var aiVal = document.getElementById('activeAiSelect').value;
+        var cfAcc = document.getElementById('cfAccountId').value.trim();
+        var cfTok = document.getElementById('cfApiToken').value.trim();
         var gVal = document.getElementById('geminiKey').value.trim();
         var cVal = document.getElementById('cohereKey').value.trim();
         var oVal = document.getElementById('openrouterKey').value.trim();
 
         localStorage.setItem('arab_active_ai', aiVal);
+        localStorage.setItem('cf_account_id', cfAcc);
+        localStorage.setItem('cf_api_token', cfTok);
         localStorage.setItem('arab_key_gemini', gVal);
         localStorage.setItem('arab_key_cohere', cVal);
         localStorage.setItem('arab_key_openrouter', oVal);
 
-        var cfAccEl = document.getElementById('cfAccountId');
-        var cfTokEl = document.getElementById('cfApiToken');
-        if (cfAccEl) localStorage.setItem('cf_account_id', cfAccEl.value.trim());
-        if (cfTokEl) localStorage.setItem('cf_api_token', cfTokEl.value.trim());
-
         state.activeAI = aiVal;
+        state.keys.cloudflareAccount = cfAcc;
+        state.keys.cloudflareToken = cfTok;
         state.keys.gemini = gVal;
         state.keys.cohere = cVal;
         state.keys.openrouter = oVal;
@@ -430,7 +436,11 @@
         btn.addEventListener('click', async function () {
           var val = (document.getElementById(inputId).value || '').trim();
           var out = document.getElementById(outId);
-          if (!val) { out.style.color = '#dc2626'; out.textContent = 'Avval matn kiriting.'; return; }
+          if (!val) {
+            out.style.color = '#dc2626';
+            out.textContent = 'Avval matn kiriting.';
+            return;
+          }
           out.style.color = '#15803d';
           out.textContent = 'AI tahlil qilmoqda...';
           try {
