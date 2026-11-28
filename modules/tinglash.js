@@ -12,7 +12,31 @@
       req.onupgradeneeded = function (e) {
         var db = e.target.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
+            window.renderTinglashModule = renderTinglashModule;
+
+  // Sahifa yangilanganda ham, menyudan bosilganda ham avtomatik aniqlash
+  setInterval(function () {
+    var bodyText = document.body ? document.body.innerText : '';
+    var isPlaceholderVisible = bodyText.indexOf('Keyingi qadamda bu bo\'limni ishga tushiramiz') !== -1 ||
+                               bodyText.indexOf('Keyingi qadamda bu bo‘limni ishga tushiramiz') !== -1;
+    var view = document.getElementById('tinglashCustomView');
+    if (isPlaceholderVisible && (!view || view.style.display === 'none')) {
+      renderTinglashModule();
+    }
+  }, 400);
+
+  document.addEventListener('click', function (e) {
+    var item = e.target.closest('button, a, li, div');
+    if (!item) return;
+    var txt = (item.textContent || '').trim();
+    if (/4\.\s*Tinglash/i.test(txt)) {
+      setTimeout(renderTinglashModule, 60);
+    } else if (/(1\.\s*Lug|2\.\s*Tarjima|3\.\s*Mashq|5\.\s*Gapirish|6\.\s*Kitaba|7\.\s*Grammatika|Sozlamalar)/i.test(txt)) {
+      hideTinglash();
+    }
+  }, true);
+})();
+
         }
       };
       req.onsuccess = function () { resolve(req.result); };
