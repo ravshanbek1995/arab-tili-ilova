@@ -183,7 +183,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare Workers Ai</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -310,11 +310,30 @@
       }
     }
 
+    function updateHeaderBadge(aiVal) {
+      var badge = document.getElementById('aiStatusBadge');
+      if (!badge) return;
+      var labels = {
+        cloudflare: 'Cloudflare Workers Ai',
+        gemini: 'Google Gemini Ai',
+        cohere: 'Cohere Command Ai',
+        openrouter: 'OpenRouter Ai'
+      };
+      badge.textContent = 'AI: ' + (labels[aiVal] || 'Cloudflare Workers Ai');
+    }
+
     (function initAppShell() {
       document.getElementById('geminiKey').value = state.keys.gemini;
       document.getElementById('cohereKey').value = state.keys.cohere;
       document.getElementById('openrouterKey').value = state.keys.openrouter;
       document.getElementById('activeAiSelect').value = state.activeAI;
+      updateHeaderBadge(state.activeAI);
+
+      document.getElementById('activeAiSelect').addEventListener('change', function (e) {
+        state.activeAI = e.target.value;
+        localStorage.setItem('arab_active_ai', state.activeAI);
+        updateHeaderBadge(state.activeAI);
+      });
 
       document.querySelectorAll('.nav-item').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -365,6 +384,7 @@
         state.keys.gemini = gVal;
         state.keys.cohere = cVal;
         state.keys.openrouter = oVal;
+        updateHeaderBadge(aiVal);
 
         var res = document.getElementById('aiTestResult');
         setBoxTone(res, false);
@@ -376,12 +396,13 @@
         setBoxTone(res, false);
         res.textContent = 'Tekshirilmoqda...';
         try {
-          var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
+          var fn = typeof window.askAI === 'function' ? window.askAI : askAI;
+          var ans = await fn('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
           setBoxTone(res, false);
           res.textContent = ans;
         } catch (err) {
           setBoxTone(res, true);
-          res.textContent = 'Xato: ' + err.message;
+          res.textContent = 'Xato: ' + (err && err.message ? err.message : String(err));
         }
       });
 
@@ -395,11 +416,12 @@
           out.style.color = '#15803d';
           out.textContent = 'AI tahlil qilmoqda...';
           try {
+            var fn = typeof window.askAI === 'function' ? window.askAI : askAI;
             out.style.color = '#15803d';
-            out.textContent = await window.askAI(instruction + '\n\n' + val);
+            out.textContent = await fn(instruction + '\n\n' + val);
           } catch (e) {
             out.style.color = '#dc2626';
-            out.textContent = 'Xato: ' + e.message;
+            out.textContent = 'Xato: ' + (e && e.message ? e.message : String(e));
           }
         });
       }
@@ -411,6 +433,6 @@
       bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
     })();
   </script>
-  <script src="modules/ai.js?v=128"></script>
+  <script src="modules/ai.js?v=129"></script>
 </body>
 </html>
