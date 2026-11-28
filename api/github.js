@@ -37,16 +37,18 @@ export default async function handler(req, res) {
         ? messages
         : [{ role: 'user', content: 'Salom' }];
 
-    const cleanModel = (model || 'gpt-4o').replace(/^openai\//i, '');
+    const targetModel = model
+      ? (model.includes('/') ? model : `openai/${model}`)
+      : 'openai/gpt-4o';
 
-    const upstream = await fetch('https://models.inference.ai.azure.com/chat/completions', {
+    const upstream = await fetch('https://models.github.ai/inference/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${finalKey}`
       },
       body: JSON.stringify({
-        model: cleanModel,
+        model: targetModel,
         messages: safeMessages
       })
     });
@@ -57,7 +59,7 @@ export default async function handler(req, res) {
       data = JSON.parse(text);
     } catch (_) {
       return res.status(502).json({
-        error: { message: `Server kutilmagan javob qaytardi: ${text.slice(0, 100)}` }
+        error: { message: `Server javobi (${upstream.status}): ${text.slice(0, 120)}` }
       });
     }
 
@@ -75,6 +77,9 @@ export default async function handler(req, res) {
 
     return res.status(200).json(data);
   } catch (err) {
-    return res.status(500).json({ error: { message: err.message || 'Ichki server xatosi' } });
+    const detail = err.cause?.message ? ` (${err.cause.message})` : '';
+    return res.status(500).json({
+      error: { message: `${err.message || 'Server xatosi'}${detail}` }
+    });
   }
 }
