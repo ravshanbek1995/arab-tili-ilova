@@ -15,7 +15,7 @@
       min-height: 100vh;
     }
     aside {
-      width: 260px;
+      width: 280px;
       background: #ffffff;
       border-right: 1px solid #e2e8f0;
       padding: 16px 14px;
@@ -33,30 +33,77 @@
       gap: 8px;
       margin-bottom: 4px;
     }
-    aside select, aside button.add-btn {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 14px;
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    aside select {
+    .control-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+      padding-left: 2px;
+    }
+    .select-action-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .select-action-row select {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 9px;
+      border-radius: 9px;
+      font-size: 13.5px;
       border: 1px solid #cbd5e1;
       background: #fff;
       color: #0f172a;
-      font-weight: 500;
-    }
-    aside button.add-btn {
-      background: #0f766e;
-      color: #fff;
-      border: none;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
+    }
+    .mini-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .mini-btn:active { transform: scale(0.95); }
+    .mini-btn.add {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .mini-btn.edit {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      color: #0369a1;
+    }
+    .mini-btn.del {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #dc2626;
     }
     .nav-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      margin-top: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
     }
     .nav-item {
       padding: 10px 12px;
@@ -144,8 +191,73 @@
       cursor: pointer;
       font-size: 14px;
     }
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-ghost {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
     .section-view { display: none; }
     .section-view.active { display: block; }
+
+    /* Ichki Modal Oyna */
+    .custom-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .custom-modal-backdrop.open { display: flex; }
+    .custom-modal {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+    }
+    .custom-modal h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #0f172a;
+    }
+    .custom-modal p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .custom-modal-err {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+    .custom-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     @media (max-width: 720px) {
       body { flex-direction: column; }
       aside { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
@@ -156,17 +268,32 @@
 <body>
   <aside>
     <div class="brand">📚 Arab Tili</div>
-    <select id="bookSelect">
-      <option value="Miftahul A'rob">Miftahul A'rob</option>
-      <option value="Bosqichli Arab Tili">Bosqichli Arab Tili</option>
-      <option value="Mabdaul Qiroat">Mabdaul Qiroat</option>
-    </select>
-    <select id="lessonSelect">
-      <option value="1-dars">1-dars</option>
-      <option value="2-dars">2-dars</option>
-      <option value="3-dars">3-dars</option>
-    </select>
-    <button type="button" class="add-btn" id="addGlobalLessonBtn">+ Yangi dars</button>
+
+    <!-- Kitob tanlash va boshqarish -->
+    <div class="control-group">
+      <span class="control-label">Kitob</span>
+      <div class="select-action-row">
+        <select id="bookSelect" title="Kitobni tanlang">
+          <option value="Miftahul A'rob">Miftahul A'rob</option>
+        </select>
+        <button type="button" class="mini-btn add" id="addGlobalBookBtn" title="Yangi kitob qo‘shish">+</button>
+        <button type="button" class="mini-btn edit" id="editGlobalBookBtn" title="Kitob nomini tahrirlash">✏️</button>
+        <button type="button" class="mini-btn del" id="delGlobalBookBtn" title="Kitobni o‘chirish">🗑️</button>
+      </div>
+    </div>
+
+    <!-- Dars tanlash va boshqarish -->
+    <div class="control-group">
+      <span class="control-label">Dars</span>
+      <div class="select-action-row">
+        <select id="lessonSelect" title="Darsni tanlang">
+          <option value="1-dars">1-dars</option>
+        </select>
+        <button type="button" class="mini-btn add" id="addGlobalLessonBtn" title="Yangi dars qo‘shish">+</button>
+        <button type="button" class="mini-btn edit" id="editGlobalLessonBtn" title="Dars nomini tahrirlash">✏️</button>
+        <button type="button" class="mini-btn del" id="delGlobalLessonBtn" title="Darsni o‘chirish">🗑️</button>
+      </div>
+    </div>
 
     <div class="nav-list">
       <button type="button" class="nav-item" data-tab="lugat">📖 1. Lug‘at</button>
@@ -183,7 +310,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Gemini AI</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -218,7 +345,7 @@
     <div id="sec-tinglash" class="section-view">
       <div class="card">
         <h3>🎧 4. Tinglash</h3>
-        <p>Tanlangan dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
+        <p>Kitob: <strong id="selectedBookLabel">Miftahul A'rob</strong> | Dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
       </div>
     </div>
 
@@ -258,15 +385,20 @@
     <div id="sec-sozlamalar" class="section-view active">
       <div class="card" id="aiSettingsCard">
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
+
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="gemini" selected>1. Google Gemini — 2.5 Flash (bepul)</option>
-          <option value="cohere">2. Cohere — Command (bepul)</option>
-          <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
-          <option value="cloudflare">4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
+          <option value="gemini">Gemini AI</option>
+          <option value="cloudflare">Cloudflare AI</option>
+          <option value="cohere">Cohere AI</option>
+          <option value="openrouter">OpenRouter AI</option>
         </select>
 
-        <!-- Cloudflare Account ID va API Token shu yerda Gemini ustiga joylashadi -->
+        <label class="field-label" id="cfAccountIdLabel">Cloudflare Account ID:</label>
+        <input type="text" id="cfAccountId" class="field-input" placeholder="Cloudflare Account ID..." />
+
+        <label class="field-label" id="cfApiTokenLabel">Cloudflare API Token:</label>
+        <input type="password" id="cfApiToken" class="field-input" placeholder="Cloudflare API Token..." />
 
         <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
@@ -286,16 +418,46 @@
     </div>
   </main>
 
-  <script src="modules/ai.js?v=132"></script>
+  <!-- Ichki Modal Oyna -->
+  <div id="appModalBackdrop" class="custom-modal-backdrop">
+    <div class="custom-modal">
+      <h4 id="appModalTitle">Sarlavha</h4>
+      <p id="appModalDesc" style="display:none;"></p>
+      <input type="text" id="appModalInput" class="field-input" placeholder="Nomini kiriting..." />
+      <div id="appModalError" class="custom-modal-err"></div>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-ghost" id="appModalCancel">Bekor qilish</button>
+        <button type="button" class="btn-primary" id="appModalConfirm">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="modules/ai.js?v=133"></script>
   <script>
     var state = {
       activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
       keys: {
         gemini: localStorage.getItem('arab_key_gemini') || '',
         cohere: localStorage.getItem('arab_key_cohere') || '',
-        openrouter: localStorage.getItem('arab_key_openrouter') || ''
+        openrouter: localStorage.getItem('arab_key_openrouter') || '',
+        cfAccountId: localStorage.getItem('cf_account_id') || '',
+        cfApiToken: localStorage.getItem('cf_api_token') || ''
       }
     };
+
+    var AI_BADGE_LABELS = {
+      gemini: 'AI: Gemini AI',
+      cloudflare: 'AI: Cloudflare AI',
+      cohere: 'AI: Cohere AI',
+      openrouter: 'AI: OpenRouter AI'
+    };
+
+    function updateAiBadge(provider) {
+      var badge = document.getElementById('aiStatusBadge');
+      if (badge) {
+        badge.textContent = AI_BADGE_LABELS[provider] || ('AI: ' + provider);
+      }
+    }
 
     function setBoxTone(el, isErr) {
       if (!el) return;
@@ -313,11 +475,301 @@
       }
     }
 
+    (function initBooksAndLessons() {
+      var bookSel = document.getElementById('bookSelect');
+      var lessonSel = document.getElementById('lessonSelect');
+
+      var backdrop = document.getElementById('appModalBackdrop');
+      var mTitle = document.getElementById('appModalTitle');
+      var mDesc = document.getElementById('appModalDesc');
+      var mInput = document.getElementById('appModalInput');
+      var mErr = document.getElementById('appModalError');
+      var mCancel = document.getElementById('appModalCancel');
+      var mConfirm = document.getElementById('appModalConfirm');
+      var modalHandler = null;
+
+      function openAppModal(opts) {
+        mTitle.textContent = opts.title || '';
+        mErr.style.display = 'none';
+        mErr.textContent = '';
+
+        if (opts.desc) {
+          mDesc.textContent = opts.desc;
+          mDesc.style.display = 'block';
+        } else {
+          mDesc.style.display = 'none';
+        }
+
+        if (opts.showInput) {
+          mInput.style.display = 'block';
+          mInput.value = opts.defaultValue || '';
+          mInput.placeholder = opts.placeholder || '';
+        } else {
+          mInput.style.display = 'none';
+        }
+
+        mConfirm.textContent = opts.confirmText || 'Saqlash';
+        mConfirm.className = opts.isDanger ? 'btn-danger' : 'btn-primary';
+        mConfirm.style.display = opts.hideConfirm ? 'none' : 'inline-block';
+        mCancel.textContent = opts.cancelText || 'Bekor qilish';
+
+        modalHandler = opts.onConfirm || null;
+        backdrop.classList.add('open');
+        if (opts.showInput) {
+          setTimeout(function () { mInput.focus(); mInput.select(); }, 50);
+        }
+      }
+
+      function closeAppModal() {
+        backdrop.classList.remove('open');
+        modalHandler = null;
+      }
+
+      mCancel.onclick = closeAppModal;
+      backdrop.onclick = function (e) {
+        if (e.target === backdrop) closeAppModal();
+      };
+      mConfirm.onclick = function () {
+        if (!modalHandler) { closeAppModal(); return; }
+        var errMsg = modalHandler(mInput.value);
+        if (errMsg) {
+          mErr.textContent = errMsg;
+          mErr.style.display = 'block';
+        } else {
+          closeAppModal();
+        }
+      };
+      mInput.onkeydown = function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          mConfirm.click();
+        }
+      };
+
+      var stored = null;
+      try {
+        stored = JSON.parse(localStorage.getItem('arab_books_map') || 'null');
+      } catch (e) {}
+
+      if (!stored || typeof stored !== 'object' || !Object.keys(stored).length) {
+        stored = {
+          "Miftahul A'rob": ['1-dars'],
+          'Mabdaul Qiroat': ['1-dars']
+        };
+      }
+
+      var activeBook = localStorage.getItem('arab_active_book') || Object.keys(stored)[0] || "Miftahul A'rob";
+      if (!stored[activeBook]) {
+        activeBook = Object.keys(stored)[0];
+      }
+
+      function saveBooksState() {
+        localStorage.setItem('arab_books_map', JSON.stringify(stored));
+        localStorage.setItem('arab_active_book', bookSel.value);
+        localStorage.setItem('arab_active_lesson', lessonSel.value);
+        var bLbl = document.getElementById('selectedBookLabel');
+        var lLbl = document.getElementById('selectedLessonLabel');
+        if (bLbl) bLbl.textContent = bookSel.value;
+        if (lLbl) lLbl.textContent = lessonSel.value;
+      }
+
+      function renderBooks(selectedBook, preferredLesson) {
+        bookSel.innerHTML = '';
+        Object.keys(stored).forEach(function (bName) {
+          var opt = document.createElement('option');
+          opt.value = bName;
+          opt.textContent = bName;
+          bookSel.appendChild(opt);
+        });
+        bookSel.value = selectedBook;
+        renderLessons(selectedBook, preferredLesson !== undefined ? preferredLesson : localStorage.getItem('arab_active_lesson'));
+      }
+
+      function renderLessons(bookName, preferredLesson) {
+        var list = stored[bookName] && stored[bookName].length ? stored[bookName] : ['1-dars'];
+        stored[bookName] = list;
+        lessonSel.innerHTML = '';
+        list.forEach(function (lName) {
+          var opt = document.createElement('option');
+          opt.value = lName;
+          opt.textContent = lName;
+          lessonSel.appendChild(opt);
+        });
+        if (preferredLesson && list.indexOf(preferredLesson) !== -1) {
+          lessonSel.value = preferredLesson;
+        } else {
+          lessonSel.value = list[0];
+        }
+        saveBooksState();
+      }
+
+      renderBooks(activeBook);
+
+      bookSel.onchange = function () {
+        renderLessons(bookSel.value, null);
+      };
+
+      lessonSel.onchange = function () {
+        saveBooksState();
+      };
+
+      // 1. Yangi kitob qo'shish
+      document.getElementById('addGlobalBookBtn').onclick = function () {
+        openAppModal({
+          title: 'Yangi kitob qo‘shish',
+          showInput: true,
+          placeholder: "Masalan: Miftahul A'rob",
+          confirmText: 'Qo‘shish',
+          onConfirm: function (val) {
+            var cleanBook = (val || '').trim();
+            if (!cleanBook) return 'Kitob nomini kiriting!';
+            if (!stored[cleanBook]) {
+              stored[cleanBook] = ['1-dars'];
+            }
+            renderBooks(cleanBook, '1-dars');
+            return null;
+          }
+        });
+      };
+
+      // 2. Kitob nomini tahrirlash
+      document.getElementById('editGlobalBookBtn').onclick = function () {
+        var oldBook = bookSel.value;
+        openAppModal({
+          title: 'Kitob nomini tahrirlash',
+          showInput: true,
+          defaultValue: oldBook,
+          confirmText: 'Saqlash',
+          onConfirm: function (val) {
+            var cleanNew = (val || '').trim();
+            if (!cleanNew) return 'Kitob nomi bo‘sh bo‘lmasligi kerak!';
+            if (cleanNew === oldBook) return null;
+            if (stored[cleanNew]) return 'Bu nomdagi kitob allaqachon mavjud!';
+            var rebuilt = {};
+            Object.keys(stored).forEach(function (k) {
+              rebuilt[k === oldBook ? cleanNew : k] = stored[k];
+            });
+            stored = rebuilt;
+            renderBooks(cleanNew, lessonSel.value);
+            return null;
+          }
+        });
+      };
+
+      // 3. Kitobni o'chirish
+      document.getElementById('delGlobalBookBtn').onclick = function () {
+        var keys = Object.keys(stored);
+        if (keys.length <= 1) {
+          openAppModal({
+            title: 'O‘chirib bo‘lmaydi',
+            desc: 'Ro‘yxatda kamida bitta kitob qolishi shart. Avval yangi kitob qo‘shing, keyin buni o‘chirishingiz mumkin.',
+            hideConfirm: true,
+            cancelText: 'Tushunarli'
+          });
+          return;
+        }
+        var curBook = bookSel.value;
+        openAppModal({
+          title: 'Kitobni o‘chirish',
+          desc: '"' + curBook + '" kitobini va undagi barcha darslarni o‘chirmoqchimisiz?',
+          confirmText: 'Ha, o‘chirish',
+          isDanger: true,
+          onConfirm: function () {
+            delete stored[curBook];
+            var nextBook = Object.keys(stored)[0];
+            renderBooks(nextBook, null);
+            return null;
+          }
+        });
+      };
+
+      // 4. Yangi dars qo'shish
+      document.getElementById('addGlobalLessonBtn').onclick = function () {
+        var curBook = bookSel.value;
+        var nextNum = (stored[curBook] ? stored[curBook].length : 0) + 1;
+        openAppModal({
+          title: 'Yangi dars qo‘shish (' + curBook + ')',
+          showInput: true,
+          defaultValue: nextNum + '-dars',
+          confirmText: 'Qo‘shish',
+          onConfirm: function (val) {
+            var cleanLesson = (val || '').trim();
+            if (!cleanLesson) return 'Dars nomini kiriting!';
+            if (!stored[curBook]) stored[curBook] = [];
+            if (stored[curBook].indexOf(cleanLesson) === -1) {
+              stored[curBook].push(cleanLesson);
+            }
+            renderLessons(curBook, cleanLesson);
+            return null;
+          }
+        });
+      };
+
+      // 5. Dars nomini tahrirlash
+      document.getElementById('editGlobalLessonBtn').onclick = function () {
+        var curBook = bookSel.value;
+        var oldLesson = lessonSel.value;
+        var list = stored[curBook] || [];
+        var idx = list.indexOf(oldLesson);
+        if (idx === -1) return;
+        openAppModal({
+          title: 'Dars nomini tahrirlash',
+          showInput: true,
+          defaultValue: oldLesson,
+          confirmText: 'Saqlash',
+          onConfirm: function (val) {
+            var cleanNew = (val || '').trim();
+            if (!cleanNew) return 'Dars nomi bo‘sh bo‘lmasligi kerak!';
+            if (cleanNew === oldLesson) return null;
+            if (list.indexOf(cleanNew) !== -1) return 'Bu nomdagi dars allaqachon mavjud!';
+            list[idx] = cleanNew;
+            renderLessons(curBook, cleanNew);
+            return null;
+          }
+        });
+      };
+
+      // 6. Darsni o'chirish
+      document.getElementById('delGlobalLessonBtn').onclick = function () {
+        var curBook = bookSel.value;
+        var curLesson = lessonSel.value;
+        var list = stored[curBook] || [];
+        if (list.length <= 1) {
+          openAppModal({
+            title: 'O‘chirib bo‘lmaydi',
+            desc: 'Har bir kitobda kamida bitta dars bo‘lishi kerak! Avval boshqa dars qo‘shing.',
+            hideConfirm: true,
+            cancelText: 'Tushunarli'
+          });
+          return;
+        }
+        openAppModal({
+          title: 'Darsni o‘chirish',
+          desc: '"' + curLesson + '" darsini o‘chirishni tasdiqlaysizmi?',
+          confirmText: 'Ha, o‘chirish',
+          isDanger: true,
+          onConfirm: function () {
+            stored[curBook] = list.filter(function (item) { return item !== curLesson; });
+            renderLessons(curBook, stored[curBook][0]);
+            return null;
+          }
+        });
+      };
+    })();
+
     (function initAppShell() {
       var selAi = document.getElementById('activeAiSelect');
       if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
         selAi.value = state.activeAI;
       }
+      updateAiBadge(selAi.value);
+
+      selAi.addEventListener('change', function () {
+        updateAiBadge(selAi.value);
+      });
+
+      document.getElementById('cfAccountId').value = state.keys.cfAccountId;
+      document.getElementById('cfApiToken').value = state.keys.cfApiToken;
       document.getElementById('geminiKey').value = state.keys.gemini;
       document.getElementById('cohereKey').value = state.keys.cohere;
       document.getElementById('openrouterKey').value = state.keys.openrouter;
@@ -334,42 +786,29 @@
         });
       });
 
-      document.getElementById('lessonSelect').addEventListener('change', function (e) {
-        document.getElementById('selectedLessonLabel').textContent = e.target.value;
-      });
-
-      document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
-        var name = prompt('Yangi dars nomini kiriting (masalan: 4-dars):');
-        if (!name || !name.trim()) return;
-        var opt = document.createElement('option');
-        opt.value = name.trim();
-        opt.textContent = name.trim();
-        var sel = document.getElementById('lessonSelect');
-        sel.appendChild(opt);
-        sel.value = name.trim();
-        document.getElementById('selectedLessonLabel').textContent = name.trim();
-      });
-
       document.getElementById('saveKeysBtn').addEventListener('click', function () {
         var aiVal = document.getElementById('activeAiSelect').value;
+        var cfAccVal = document.getElementById('cfAccountId').value.trim();
+        var cfTokVal = document.getElementById('cfApiToken').value.trim();
         var gVal = document.getElementById('geminiKey').value.trim();
         var cVal = document.getElementById('cohereKey').value.trim();
         var oVal = document.getElementById('openrouterKey').value.trim();
 
         localStorage.setItem('arab_active_ai', aiVal);
+        localStorage.setItem('cf_account_id', cfAccVal);
+        localStorage.setItem('cf_api_token', cfTokVal);
         localStorage.setItem('arab_key_gemini', gVal);
         localStorage.setItem('arab_key_cohere', cVal);
         localStorage.setItem('arab_key_openrouter', oVal);
 
-        var cfAccEl = document.getElementById('cfAccountId');
-        var cfTokEl = document.getElementById('cfApiToken');
-        if (cfAccEl) localStorage.setItem('cf_account_id', cfAccEl.value.trim());
-        if (cfTokEl) localStorage.setItem('cf_api_token', cfTokEl.value.trim());
-
         state.activeAI = aiVal;
+        state.keys.cfAccountId = cfAccVal;
+        state.keys.cfApiToken = cfTokVal;
         state.keys.gemini = gVal;
         state.keys.cohere = cVal;
         state.keys.openrouter = oVal;
+
+        updateAiBadge(aiVal);
 
         var res = document.getElementById('aiTestResult');
         setBoxTone(res, false);
