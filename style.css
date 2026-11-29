@@ -1,11 +1,25 @@
+
 :root {
-  --bg: #f4f6f9;
-  --card: #ffffff;
   --primary: #0f766e;
-  --primary-soft: #ccfbf1;
+  --primary-dark: #115e59;
+  --primary-light: #ccfbf1;
+  --accent: #0284c7;
+
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-hover: #f8fafc;
+
   --text: #1e293b;
   --muted: #64748b;
   --border: #e2e8f0;
+
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+
+  --sidebar-width: 270px;
+  --radius: 14px;
+  --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
 
 * {
@@ -14,174 +28,419 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
+  font-family: Arial, "Segoe UI", sans-serif;
+  line-height: 1.5;
 }
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ASOSIY TUZILMA */
 
 .app {
   display: flex;
   min-height: 100vh;
 }
 
+/* SIDEBAR */
+
+aside,
 .sidebar {
-  width: 260px;
-  background: var(--card);
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  min-height: 100vh;
+  padding: 20px 15px;
+  background: var(--surface);
   border-right: 1px solid var(--border);
-  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
+  transition: transform 0.25s ease;
+  z-index: 100;
 }
 
+.brand,
 .logo {
-  font-size: 20px;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 800;
   color: var(--primary);
+  padding: 5px;
 }
 
-.lesson-box,
-nav {
+.lesson-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
+  padding: 13px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
-nav {
+.lesson-box label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.lesson-box select {
+  width: 100%;
+}
+
+/* NAVIGATION */
+
+nav,
+.nav-list {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 
-select,
-input,
-textarea {
+.nav-btn,
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 15px;
-  background: var(--card);
-  color: var(--text);
-}
-
-.arabic {
-  direction: rtl;
-  font-size: 20px;
-  line-height: 1.8;
-}
-
-.nav-btn {
-  text-align: left;
-  padding: 10px 12px;
+  padding: 11px 13px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
-  font-size: 15px;
-  cursor: pointer;
   color: var(--text);
-}
-
-.nav-btn.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.btn {
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 14px;
+  text-align: left;
   font-size: 14px;
-  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
 }
 
-.btn-small {
-  padding: 8px 10px;
-  font-size: 13px;
+.nav-btn:hover,
+.nav-item:hover {
+  background: var(--surface-hover);
+  color: var(--primary);
 }
 
+.nav-btn.active,
+.nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+/* ASOSIY ISH MAYDONI */
+
+main,
 .content {
   flex: 1;
-  display: flex;
-  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
 }
 
 .topbar {
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 16px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
+  margin-bottom: 22px;
 }
 
 .topbar h1 {
-  font-size: 18px;
-  flex: 1;
+  font-size: 24px;
+  font-weight: 800;
 }
 
 .icon-btn {
   display: none;
-  font-size: 22px;
-  background: none;
-  border: none;
-  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--text);
+  font-size: 20px;
 }
 
-.badge {
-  background: #e0f2fe;
-  color: #0369a1;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.workspace {
-  padding: 16px;
-  max-width: 900px;
-  width: 100%;
-  margin: 0 auto;
-}
+/* CARD */
 
 .card {
-  background: var(--card);
+  padding: 20px;
+  margin-bottom: 18px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card h2,
+.card h3 {
   margin-bottom: 14px;
 }
 
+/* FORM ELEMENTLARI */
+
 .field {
-  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 15px;
 }
 
 .field label {
-  display: block;
-  font-size: 13px;
   color: var(--muted);
-  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* BUTTONS */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn:hover {
+  background: var(--primary-dark);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: #cbd5e1;
+}
+
+.btn-danger {
+  background: var(--danger);
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+/* BADGES */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ARAB TILI MATNLARI */
+
+.arabic {
+  direction: rtl;
+  text-align: right;
+  font-family: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+  font-size: 25px;
+  line-height: 2;
+  word-spacing: 3px;
+}
+
+textarea.arabic {
+  text-align: right;
+  direction: rtl;
+}
+
+/* WORKSPACE */
+
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.content,
+main,
+.workspace {
+  overflow-wrap: anywhere;
+}
+
+/* BO'LIMLAR */
+
+section {
+  min-width: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* TABLET VA TELEFON */
+
+@media (max-width: 900px) {
+  main,
+  .content {
+    padding: 18px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
-  .sidebar {
-    position: fixed;
-    left: -270px;
-    top: 0;
-    bottom: 0;
-    z-index: 10;
-    transition: left 0.2s ease;
+  .app {
+    display: block;
   }
 
-  .sidebar.open {
+  aside,
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
     left: 0;
-    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    min-height: 100%;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+
+  aside.open,
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 8px 0 25px rgba(0, 0, 0, 0.12);
+  }
+
+  main,
+  .content {
+    width: 100%;
+    padding: 15px;
   }
 
   .icon-btn {
-    display: block;
+    display: inline-flex;
+  }
+
+  .topbar h1 {
+    font-size: 20px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  .arabic {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 420px) {
+  main,
+  .content {
+    padding: 11px;
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .topbar h1 {
+    font-size: 18px;
+  }
+
+  .btn {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .arabic {
+    font-size: 21px;
   }
 }
