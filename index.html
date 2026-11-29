@@ -310,7 +310,7 @@
   <main>
     <div class="topbar">
       <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare AI</span>
+      <span class="ai-badge" id="aiStatusBadge">AI: Gemini AI</span>
     </div>
 
     <div id="sec-lugat" class="section-view">
@@ -388,8 +388,8 @@
 
         <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
-          <option value="cloudflare">Cloudflare AI</option>
           <option value="gemini">Gemini AI</option>
+          <option value="cloudflare">Cloudflare AI</option>
           <option value="cohere">Cohere AI</option>
           <option value="openrouter">OpenRouter AI</option>
         </select>
@@ -432,22 +432,100 @@
     </div>
   </div>
 
-  <script src="modules/ai.js?v=135"></script>
+  <script src="modules/ai.js?v=133"></script>
   <script>
+    // Ehtiyat window.askAI funksiyasi (agar modules/ai.js yuklanmagan bo'lsa ishlaydi)
+    if (typeof window.askAI !== 'function') {
+      window.askAI = async function (promptText) {
+        var provider = localStorage.getItem('arab_active_ai') || 'gemini';
+        var geminiKey = (localStorage.getItem('arab_key_gemini') || '').trim();
+        var cohereKey = (localStorage.getItem('arab_key_cohere') || '').trim();
+        var openrouterKey = (localStorage.getItem('arab_key_openrouter') || '').trim();
+        var cfAccountId = (localStorage.getItem('cf_account_id') || '').trim();
+        var cfApiToken = (localStorage.getItem('cf_api_token') || '').trim();
+
+        if (provider === 'gemini') {
+          if (!geminiKey) throw new Error('Gemini API kalit kiritilmagan!');
+          var gRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(geminiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+          });
+          var gData = await gRes.json();
+          if (!gRes.ok) throw new Error((gData.error && gData.error.message) || 'Gemini API xatosi');
+          return gData.candidates[0].content.parts[0].text;
+        }
+
+        if (provider === 'cohere') {
+          if (!cohereKey) throw new Error('Cohere API kalit kiritilmagan!');
+          var cRes = await fetch('https://api.cohere.com/v2/chat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + cohereKey
+            },
+            body: JSON.stringify({
+              model: 'command-a-03-2025',
+              messages: [{ role: 'user', content: promptText }]
+            })
+          });
+          var cData = await cRes.json();
+          if (!cRes.ok) throw new Error(cData.message || 'Cohere API xatosi');
+          return cData.message.content[0].text;
+        }
+
+        if (provider === 'openrouter') {
+          if (!openrouterKey) throw new Error('OpenRouter API kalit kiritilmagan!');
+          var oRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + openrouterKey
+            },
+            body: JSON.stringify({
+              model: 'openrouter/free',
+              messages: [{ role: 'user', content: promptText }]
+            })
+          });
+          var oData = await oRes.json();
+          if (!oRes.ok) throw new Error((oData.error && oData.error.message) || 'OpenRouter API xatosi');
+          return oData.choices[0].message.content;
+        }
+
+        if (provider === 'cloudflare') {
+          if (!cfAccountId || !cfApiToken) throw new Error('Cloudflare Account ID yoki API Token kiritilmagan!');
+          var cfRes = await fetch('/api/cloudflare', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              accountId: cfAccountId,
+              apiToken: cfApiToken,
+              prompt: promptText
+            })
+          });
+          var cfData = await cfRes.json();
+          if (!cfRes.ok) throw new Error(cfData.error || 'Cloudflare API xatosi');
+          return cfData.reply || cfData.result || JSON.stringify(cfData);
+        }
+
+        throw new Error('Nomaʼlum AI provayder tanlangan.');
+      };
+    }
+
     var state = {
-      activeAI: localStorage.getItem('arab_active_ai') || 'cloudflare',
+      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
       keys: {
-        cfAccountId: localStorage.getItem('cf_account_id') || localStorage.getItem('arab_cf_account') || '',
-        cfApiToken: localStorage.getItem('cf_api_token') || localStorage.getItem('arab_cf_token') || '',
         gemini: localStorage.getItem('arab_key_gemini') || '',
         cohere: localStorage.getItem('arab_key_cohere') || '',
-        openrouter: localStorage.getItem('arab_key_openrouter') || ''
+        openrouter: localStorage.getItem('arab_key_openrouter') || '',
+        cfAccountId: localStorage.getItem('cf_account_id') || '',
+        cfApiToken: localStorage.getItem('cf_api_token') || ''
       }
     };
 
     var AI_BADGE_LABELS = {
-      cloudflare: 'AI: Cloudflare AI',
       gemini: 'AI: Gemini AI',
+      cloudflare: 'AI: Cloudflare AI',
       cohere: 'AI: Cohere AI',
       openrouter: 'AI: OpenRouter AI'
     };
@@ -485,105 +563,4 @@
       var mInput = document.getElementById('appModalInput');
       var mErr = document.getElementById('appModalError');
       var mCancel = document.getElementById('appModalCancel');
-      var mConfirm = document.getElementById('appModalConfirm');
-      var modalHandler = null;
-
-      function openAppModal(opts) {
-        mTitle.textContent = opts.title || '';
-        mErr.style.display = 'none';
-        mErr.textContent = '';
-
-        if (opts.desc) {
-          mDesc.textContent = opts.desc;
-          mDesc.style.display = 'block';
-        } else {
-          mDesc.style.display = 'none';
-        }
-
-        if (opts.showInput) {
-          mInput.style.display = 'block';
-          mInput.value = opts.defaultValue || '';
-          mInput.placeholder = opts.placeholder || '';
-        } else {
-          mInput.style.display = 'none';
-        }
-
-        mConfirm.textContent = opts.confirmText || 'Saqlash';
-        mConfirm.className = opts.isDanger ? 'btn-danger' : 'btn-primary';
-        mConfirm.style.display = opts.hideConfirm ? 'none' : 'inline-block';
-        mCancel.textContent = opts.cancelText || 'Bekor qilish';
-
-        modalHandler = opts.onConfirm || null;
-        backdrop.classList.add('open');
-        if (opts.showInput) {
-          setTimeout(function () { mInput.focus(); mInput.select(); }, 50);
-        }
-      }
-
-      function closeAppModal() {
-        backdrop.classList.remove('open');
-        modalHandler = null;
-      }
-
-      mCancel.onclick = closeAppModal;
-      backdrop.onclick = function (e) {
-        if (e.target === backdrop) closeAppModal();
-      };
-      mConfirm.onclick = function () {
-        if (!modalHandler) { closeAppModal(); return; }
-        var errMsg = modalHandler(mInput.value);
-        if (errMsg) {
-          mErr.textContent = errMsg;
-          mErr.style.display = 'block';
-        } else {
-          closeAppModal();
-        }
-      };
-      mInput.onkeydown = function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          mConfirm.click();
-        }
-      };
-
-      var stored = null;
-      try {
-        stored = JSON.parse(localStorage.getItem('arab_books_map') || 'null');
-      } catch (e) {}
-
-      if (!stored || typeof stored !== 'object' || !Object.keys(stored).length) {
-        stored = {
-          "Miftahul A'rob": ['1-dars'],
-          'Mabdaul Qiroat': ['1-dars']
-        };
-      }
-
-      var activeBook = localStorage.getItem('arab_active_book') || Object.keys(stored)[0] || "Miftahul A'rob";
-      if (!stored[activeBook]) {
-        activeBook = Object.keys(stored)[0];
-      }
-
-      function saveBooksState() {
-        localStorage.setItem('arab_books_map', JSON.stringify(stored));
-        localStorage.setItem('arab_active_book', bookSel.value);
-        localStorage.setItem('arab_active_lesson', lessonSel.value);
-        var bLbl = document.getElementById('selectedBookLabel');
-        var lLbl = document.getElementById('selectedLessonLabel');
-        if (bLbl) bLbl.textContent = bookSel.value;
-        if (lLbl) lLbl.textContent = lessonSel.value;
-      }
-
-      function renderBooks(selectedBook, preferredLesson) {
-        bookSel.innerHTML = '';
-        Object.keys(stored).forEach(function (bName) {
-          var opt = document.createElement('option');
-          opt.value = bName;
-          opt.textContent = bName;
-          bookSel.appendChild(opt);
-        });
-        bookSel.value = selectedBook;
-        renderLessons(selectedBook, preferredLesson !== undefined ? preferredLesson : localStorage.getItem('arab_active_lesson'));
-      }
-
-      function renderLessons(bookName, preferredLesson) {
-        var list = stored[bookN
+   
