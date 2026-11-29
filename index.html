@@ -1,503 +1,446 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arab Tili — Shaxsiy O‘quv Ilovasi</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      display: flex;
-      min-height: 100vh;
-    }
-    aside {
-      width: 260px;
-      background: #ffffff;
-      border-right: 1px solid #e2e8f0;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .brand {
-      font-size: 20px;
-      font-weight: 800;
-      color: #0f766e;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-    aside select, aside button.add-btn {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 14px;
-    }
-    aside select {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      font-weight: 500;
-    }
-    .add-btn-row {
-      display: flex;
-      gap: 6px;
-    }
-    aside button.add-btn {
-      background: #0f766e;
-      color: #fff;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 9px 8px;
-      font-size: 13px;
-    }
-    aside button.add-btn.secondary {
-      background: #0284c7;
-    }
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 6px;
-    }
-    .nav-item {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #334155;
-      cursor: pointer;
-      border: none;
-      background: transparent;
-      text-align: left;
-      transition: background 0.15s;
-    }
-    .nav-item:hover { background: #f8fafc; }
-    .nav-item.active {
-      background: #dcfce7;
-      color: #0f766e;
-      font-weight: 700;
-    }
-    main {
-      flex: 1;
-      padding: 14px 18px;
-      overflow-y: auto;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 4px 14px;
-      border-bottom: 1px solid #e2e8f0;
-      margin-bottom: 14px;
-    }
-    .topbar h1 {
-      margin: 0;
-      font-size: 18px;
-      color: #0f172a;
-    }
-    .ai-badge {
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .field-label {
-      display: block;
-      font-size: 13px;
-      color: #475569;
-      margin: 10px 0 4px;
-    }
-    .field-input {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #ffffff;
-      color: #0f172a;
-    }
-    .btn-primary {
-      background: #0f766e;
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .btn-secondary {
-      background: #0284c7;
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .section-view { display: none; }
-    .section-view.active { display: block; }
-    @media (max-width: 720px) {
-      body { flex-direction: column; }
-      aside { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
-      .nav-list { flex-direction: row; flex-wrap: wrap; }
-    }
-  </style>
-</head>
-<body>
-  <aside>
-    <div class="brand">📚 Arab Tili</div>
-    <select id="bookSelect">
-      <option value="Arab tili">Arab tili</option>
-    </select>
-    <select id="lessonSelect">
-      <option value="1-dars">1-dars</option>
-    </select>
-    <div class="add-btn-row">
-      <button type="button" class="add-btn secondary" id="addGlobalBookBtn">+ Yangi kitob</button>
-      <button type="button" class="add-btn" id="addGlobalLessonBtn">+ Yangi dars</button>
-    </div>
 
-    <div class="nav-list">
-      <button type="button" class="nav-item" data-tab="lugat">📖 1. Lug‘at</button>
-      <button type="button" class="nav-item" data-tab="tarjima">🔄 2. Tarjima</button>
-      <button type="button" class="nav-item" data-tab="mashqlar">✏️ 3. Mashqlar</button>
-      <button type="button" class="nav-item" data-tab="tinglash">🎧 4. Tinglash</button>
-      <button type="button" class="nav-item" data-tab="gapirish">🎙️ 5. Gapirish</button>
-      <button type="button" class="nav-item" data-tab="kitaba">✍️ 6. Kitaba</button>
-      <button type="button" class="nav-item" data-tab="grammatika">📐 7. Grammatika</button>
-      <button type="button" class="nav-item active" data-tab="sozlamalar">⚙️ Sozlamalar (AI)</button>
-    </div>
-  </aside>
+:root {
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --primary-light: #ccfbf1;
+  --accent: #0284c7;
 
-  <main>
-    <div class="topbar">
-      <h1 id="pageTitle">Sozlamalar (AI)</h1>
-      <span class="ai-badge" id="aiStatusBadge">AI: Cloudflare</span>
-    </div>
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-hover: #f8fafc;
 
-    <div id="sec-lugat" class="section-view">
-      <div class="card">
-        <h3>📖 1. Lug‘at</h3>
-        <textarea id="vocabWorkText" rows="6" class="field-input" dir="auto" placeholder="Yangi so‘zlarni kiriting..."></textarea>
-      </div>
-    </div>
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
 
-    <div id="sec-tarjima" class="section-view">
-      <div class="card">
-        <h3>🔄 2. Tarjima tekshiruvi</h3>
-        <textarea id="transWorkText" rows="6" class="field-input" dir="auto" placeholder="Arabcha matn va o‘zbekcha tarjimangizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkTransBtn">AI bilan tarjimani tekshirish</button>
-        </div>
-        <div id="transFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
-      </div>
-    </div>
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
 
-    <div id="sec-mashqlar" class="section-view">
-      <div class="card">
-        <h3>✏️ 3. Mashqlar</h3>
-        <textarea id="exWorkText" rows="6" class="field-input" dir="auto" placeholder="Mashq matni va javoblaringizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkExBtn">AI bilan tekshirish</button>
-        </div>
-        <div id="exFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
-      </div>
-    </div>
+  --sidebar-width: 270px;
+  --radius: 14px;
+  --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
 
-    <div id="sec-tinglash" class="section-view">
-      <div class="card">
-        <h3>🎧 4. Tinglash</h3>
-        <p>Kitob: <strong id="selectedBookLabel">Arab tili</strong> | Dars: <strong id="selectedLessonLabel">1-dars</strong>. Keyingi qadamda bu bo'limni ishga tushiramiz.</p>
-      </div>
-    </div>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    <div id="sec-gapirish" class="section-view">
-      <div class="card">
-        <h3>🎙️ 5. Gapirish (Savol-javob)</h3>
-        <textarea id="speakWorkText" rows="5" class="field-input" dir="auto" placeholder="Arabcha javobingizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkSpeakBtn">AI bilan suhbatni tekshirish</button>
-        </div>
-        <div id="speakFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
-      </div>
-    </div>
+html {
+  scroll-behavior: smooth;
+}
 
-    <div id="sec-kitaba" class="section-view">
-      <div class="card">
-        <h3>✍️ 6. Kitaba (Yozish)</h3>
-        <textarea id="writeWorkText" rows="6" class="field-input" dir="auto" placeholder="Arabcha insho yoki gaplaringizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkWriteBtn">AI bilan imlo va harakatni tekshirish</button>
-        </div>
-        <div id="writeFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
-      </div>
-    </div>
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
 
-    <div id="sec-grammatika" class="section-view">
-      <div class="card">
-        <h3>📐 7. Grammatika (Nahv va Sarf)</h3>
-        <textarea id="gramWorkText" rows="5" class="field-input" dir="auto" placeholder="Tahlil qilinadigan arabcha gapni kiriting..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkGramBtn">AI bilan e’rob va sarf tahlili</button>
-        </div>
-        <div id="gramFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
-      </div>
-    </div>
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
 
-    <div id="sec-sozlamalar" class="section-view active">
-      <div class="card" id="aiSettingsCard">
-        <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
-        <label class="field-label" id="activeAiLabel">Faol AI tanlash:</label>
-        <select id="activeAiSelect" class="field-input">
-          <option value="gemini" selected>1. Google Gemini — 2.5 Flash (bepul)</option>
-          <option value="cohere">2. Cohere — Command (bepul)</option>
-          <option value="openrouter">3. OpenRouter — Free modellar (bepul)</option>
-          <option value="cloudflare">4. Cloudflare Workers AI — Llama 3.3 + Audio/JPG (bepul)</option>
-        </select>
+button {
+  cursor: pointer;
+}
 
-        <!-- Cloudflare Account ID va API Token shu yerda Gemini ustiga joylashadi -->
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
-        <label class="field-label" id="geminiKeyLabel">Gemini API kalit:</label>
-        <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
+/* ASOSIY TUZILMA */
 
-        <label class="field-label" id="cohereKeyLabel">Cohere API kalit:</label>
-        <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
+.app {
+  display: flex;
+  min-height: 100vh;
+}
 
-        <label class="field-label" id="openrouterKeyLabel">OpenRouter API kalit:</label>
-        <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
+/* SIDEBAR */
 
-        <div id="aiActionsRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-          <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
-          <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
-        </div>
-        <div id="aiTestResult" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;display:none;font-weight:500;line-height:1.55;white-space:pre-wrap;"></div>
-      </div>
-    </div>
-  </main>
+aside,
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  min-height: 100vh;
+  padding: 20px 15px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: transform 0.25s ease;
+  z-index: 100;
+}
 
-  <script src="modules/ai.js?v=133"></script>
-  <script>
-    var state = {
-      activeAI: localStorage.getItem('arab_active_ai') || 'gemini',
-      keys: {
-        gemini: localStorage.getItem('arab_key_gemini') || '',
-        cohere: localStorage.getItem('arab_key_cohere') || '',
-        openrouter: localStorage.getItem('arab_key_openrouter') || ''
-      }
-    };
+.brand,
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--primary);
+  padding: 5px;
+}
 
-    function setBoxTone(el, isErr) {
-      if (!el) return;
-      el.style.display = 'block';
-      if (isErr) {
-        el.style.setProperty('background', '#fef2f2', 'important');
-        el.style.setProperty('background-color', '#fef2f2', 'important');
-        el.style.setProperty('color', '#dc2626', 'important');
-        el.style.setProperty('border', '1px solid #fecaca', 'important');
-      } else {
-        el.style.setProperty('background', '#f0fdf4', 'important');
-        el.style.setProperty('background-color', '#f0fdf4', 'important');
-        el.style.setProperty('color', '#15803d', 'important');
-        el.style.setProperty('border', '1px solid #bbf7d0', 'important');
-      }
-    }
+.lesson-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
 
-    (function initBooksAndLessons() {
-      var bookSel = document.getElementById('bookSelect');
-      var lessonSel = document.getElementById('lessonSelect');
-      var stored = null;
-      try {
-        stored = JSON.parse(localStorage.getItem('arab_books_map') || 'null');
-      } catch (e) {}
+.lesson-box label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
 
-      if (!stored || typeof stored !== 'object' || !Object.keys(stored).length) {
-        stored = { 'Arab tili': ['1-dars'] };
-      }
+.lesson-box select {
+  width: 100%;
+}
 
-      var activeBook = localStorage.getItem('arab_active_book') || Object.keys(stored)[0] || 'Arab tili';
-      if (!stored[activeBook]) {
-        activeBook = Object.keys(stored)[0];
-      }
+/* NAVIGATION */
 
-      function saveBooksState() {
-        localStorage.setItem('arab_books_map', JSON.stringify(stored));
-        localStorage.setItem('arab_active_book', bookSel.value);
-        localStorage.setItem('arab_active_lesson', lessonSel.value);
-        var bLbl = document.getElementById('selectedBookLabel');
-        var lLbl = document.getElementById('selectedLessonLabel');
-        if (bLbl) bLbl.textContent = bookSel.value;
-        if (lLbl) lLbl.textContent = lessonSel.value;
-      }
+nav,
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
-      function renderBooks(selectedBook) {
-        bookSel.innerHTML = '';
-        Object.keys(stored).forEach(function (bName) {
-          var opt = document.createElement('option');
-          opt.value = bName;
-          opt.textContent = bName;
-          bookSel.appendChild(opt);
-        });
-        bookSel.value = selectedBook;
-        renderLessons(selectedBook, localStorage.getItem('arab_active_lesson'));
-      }
+.nav-btn,
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 13px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s;
+}
 
-      function renderLessons(bookName, preferredLesson) {
-        var list = stored[bookName] && stored[bookName].length ? stored[bookName] : ['1-dars'];
-        stored[bookName] = list;
-        lessonSel.innerHTML = '';
-        list.forEach(function (lName) {
-          var opt = document.createElement('option');
-          opt.value = lName;
-          opt.textContent = lName;
-          lessonSel.appendChild(opt);
-        });
-        if (preferredLesson && list.indexOf(preferredLesson) !== -1) {
-          lessonSel.value = preferredLesson;
-        } else {
-          lessonSel.value = list[0];
-        }
-        saveBooksState();
-      }
+.nav-btn:hover,
+.nav-item:hover {
+  background: var(--surface-hover);
+  color: var(--primary);
+}
 
-      renderBooks(activeBook);
+.nav-btn.active,
+.nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
 
-      bookSel.addEventListener('change', function () {
-        renderLessons(bookSel.value, null);
-      });
+/* ASOSIY ISH MAYDONI */
 
-      lessonSel.addEventListener('change', function () {
-        saveBooksState();
-      });
+main,
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+}
 
-      document.getElementById('addGlobalBookBtn').addEventListener('click', function () {
-        var name = prompt('Yangi kitob nomini kiriting (masalan: Miftahul A\'rob):');
-        if (!name || !name.trim()) return;
-        var cleanBook = name.trim();
-        if (!stored[cleanBook]) {
-          stored[cleanBook] = ['1-dars'];
-        }
-        renderBooks(cleanBook);
-      });
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
 
-      document.getElementById('addGlobalLessonBtn').addEventListener('click', function () {
-        var curBook = bookSel.value;
-        var nextNum = (stored[curBook] ? stored[curBook].length : 0) + 1;
-        var name = prompt('"' + curBook + '" kitobi uchun yangi dars nomini kiriting:', nextNum + '-dars');
-        if (!name || !name.trim()) return;
-        var cleanLesson = name.trim();
-        if (!stored[curBook]) stored[curBook] = [];
-        if (stored[curBook].indexOf(cleanLesson) === -1) {
-          stored[curBook].push(cleanLesson);
-        }
-        renderLessons(curBook, cleanLesson);
-      });
-    })();
+.topbar h1 {
+  font-size: 24px;
+  font-weight: 800;
+}
 
-    (function initAppShell() {
-      var selAi = document.getElementById('activeAiSelect');
-      if (selAi && selAi.querySelector('option[value="' + state.activeAI + '"]')) {
-        selAi.value = state.activeAI;
-      }
-      document.getElementById('geminiKey').value = state.keys.gemini;
-      document.getElementById('cohereKey').value = state.keys.cohere;
-      document.getElementById('openrouterKey').value = state.keys.openrouter;
+.icon-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 20px;
+}
 
-      document.querySelectorAll('.nav-item').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          var tab = btn.getAttribute('data-tab');
-          document.getElementById('pageTitle').textContent = btn.textContent.replace(/^[^\w\d]+/, '').trim();
-          document.querySelectorAll('.section-view').forEach(function (v) { v.classList.remove('active'); });
-          var target = document.getElementById('sec-' + tab);
-          if (target) target.classList.add('active');
-        });
-      });
+/* CARD */
 
-      document.getElementById('saveKeysBtn').addEventListener('click', function () {
-        var aiVal = document.getElementById('activeAiSelect').value;
-        var gVal = document.getElementById('geminiKey').value.trim();
-        var cVal = document.getElementById('cohereKey').value.trim();
-        var oVal = document.getElementById('openrouterKey').value.trim();
+.card {
+  padding: 20px;
+  margin-bottom: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
 
-        localStorage.setItem('arab_active_ai', aiVal);
-        localStorage.setItem('arab_key_gemini', gVal);
-        localStorage.setItem('arab_key_cohere', cVal);
-        localStorage.setItem('arab_key_openrouter', oVal);
+.card h2,
+.card h3 {
+  margin-bottom: 14px;
+}
 
-        var cfAccEl = document.getElementById('cfAccountId');
-        var cfTokEl = document.getElementById('cfApiToken');
-        if (cfAccEl) localStorage.setItem('cf_account_id', cfAccEl.value.trim());
-        if (cfTokEl) localStorage.setItem('cf_api_token', cfTokEl.value.trim());
+/* FORM ELEMENTLARI */
 
-        state.activeAI = aiVal;
-        state.keys.gemini = gVal;
-        state.keys.cohere = cVal;
-        state.keys.openrouter = oVal;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 15px;
+}
 
-        var res = document.getElementById('aiTestResult');
-        setBoxTone(res, false);
-        res.textContent = 'Sozlamalar saqlandi!';
-      });
+.field label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
 
-      document.getElementById('testAiBtn').addEventListener('click', async function () {
-        var res = document.getElementById('aiTestResult');
-        setBoxTone(res, false);
-        res.textContent = 'Tekshirilmoqda...';
-        try {
-          var ans = await window.askAI('Arab tilida qisqa salomlashib, o‘zbekcha tarjimasini yoz (1 qator).');
-          setBoxTone(res, false);
-          res.textContent = ans;
-        } catch (err) {
-          setBoxTone(res, true);
-          res.textContent = 'Xato: ' + (err && err.message ? err.message : String(err));
-        }
-      });
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
 
-      async function bindQuickAI(btnId, inputId, outId, instruction) {
-        var btn = document.getElementById(btnId);
-        if (!btn) return;
-        btn.addEventListener('click', async function () {
-          var val = (document.getElementById(inputId).value || '').trim();
-          var out = document.getElementById(outId);
-          if (!val) { out.style.color = '#dc2626'; out.textContent = 'Avval matn kiriting.'; return; }
-          out.style.color = '#15803d';
-          out.textContent = 'AI tahlil qilmoqda...';
-          try {
-            out.style.color = '#15803d';
-            out.textContent = await window.askAI(instruction + '\n\n' + val);
-          } catch (e) {
-            out.style.color = '#dc2626';
-            out.textContent = 'Xato: ' + (e && e.message ? e.message : String(e));
-          }
-        });
-      }
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
 
-      bindQuickAI('checkTransBtn', 'transWorkText', 'transFeedback', 'Quyidagi arabcha matn va tarjimani tekshir, xatolarini tuzatib to‘liq harakatli matn va aniq o‘zbekcha tarjimasini ber:');
-      bindQuickAI('checkExBtn', 'exWorkText', 'exFeedback', 'Quyidagi arab tili mashqi javoblarini tekshir va 100 ballik tizimda bahola:');
-      bindQuickAI('checkSpeakBtn', 'speakWorkText', 'speakFeedback', 'Talabaning arabcha gapirish javobini tekshir, grammatik xatolarini tuzat va davom etish uchun 1 ta savol ber:');
-      bindQuickAI('checkWriteBtn', 'writeWorkText', 'writeFeedback', 'Quyidagi arabcha yozma ishni tekshir, barcha so‘zlarga harakat qo‘y va 100 ballik tizimda bahola:');
-      bindQuickAI('checkGramBtn', 'gramWorkText', 'gramFeedback', 'Quyidagi arabcha gapning nahviy (e’rob) va sarfiy tahlilini o‘zbek tilida tushuntir:');
-    })();
-  </script>
-</body>
-</html>
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* BUTTONS */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn:hover {
+  background: var(--primary-dark);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: #cbd5e1;
+}
+
+.btn-danger {
+  background: var(--danger);
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+/* BADGES */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ARAB TILI MATNLARI */
+
+.arabic {
+  direction: rtl;
+  text-align: right;
+  font-family: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+  font-size: 25px;
+  line-height: 2;
+  word-spacing: 3px;
+}
+
+textarea.arabic {
+  text-align: right;
+  direction: rtl;
+}
+
+/* WORKSPACE */
+
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.content,
+main,
+.workspace {
+  overflow-wrap: anywhere;
+}
+
+/* BO'LIMLAR */
+
+section {
+  min-width: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* TABLET VA TELEFON */
+
+@media (max-width: 900px) {
+  main,
+  .content {
+    padding: 18px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .app {
+    display: block;
+  }
+
+  aside,
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    min-height: 100%;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+
+  aside.open,
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 8px 0 25px rgba(0, 0, 0, 0.12);
+  }
+
+  main,
+  .content {
+    width: 100%;
+    padding: 15px;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+  }
+
+  .topbar h1 {
+    font-size: 20px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  .arabic {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 420px) {
+  main,
+  .content {
+    padding: 11px;
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .topbar h1 {
+    font-size: 18px;
+  }
+
+  .btn {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .arabic {
+    font-size: 21px;
+  }
+}
