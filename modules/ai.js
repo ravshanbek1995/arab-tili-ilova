@@ -20,7 +20,7 @@
     if (!apiKey) {
       throw new Error("Gemini API kalit kiritilmagan! Sozlamalarda kalitni kiriting.");
     }
-    var models = ["gemini-2.5-flash", "gemini-3.8-flash"];
+    var models = ["gemini-2.5-flash", "gemini-2.0-flash"];
     var lastError = "";
 
     for (var i = 0; i < models.length; i++) {
@@ -78,12 +78,7 @@
       body: JSON.stringify({
         accountId: accountId,
         apiToken: apiToken,
-        cfAccountId: accountId,
-        cfApiToken: apiToken,
-        account_id: accountId,
-        token: apiToken,
         prompt: promptText,
-        text: promptText,
         messages: [{ role: "user", content: promptText }]
       })
     });
@@ -169,54 +164,43 @@
       throw new Error("OpenRouter API kalit kiritilmagan! Sozlamalarda kalitni kiriting.");
     }
 
-    var models = [
-      "meta-llama/llama-3.3-70b-instruct:free",
-      "google/gemma-3-27b-it:free",
-      "openrouter/free"
-    ];
-    var lastError = "";
+    var res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + apiKey
+      },
+      body: JSON.stringify({
+        model: "openrouter/free",
+        messages: [{ role: "user", content: promptText }]
+      })
+    });
 
-    for (var i = 0; i < models.length; i++) {
-      var res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + apiKey
-        },
-        body: JSON.stringify({
-          model: models[i],
-          messages: [{ role: "user", content: promptText }]
-        })
-      });
+    var data = await res.json().catch(function () {
+      return {};
+    });
 
-      var data = await res.json().catch(function () {
-        return {};
-      });
-
-      if (res.ok) {
-        var text =
-          data &&
-          data.choices &&
-          data.choices[0] &&
-          data.choices[0].message &&
-          data.choices[0].message.content;
-
-        if (text && text.trim()) return text.trim();
-        lastError = "OpenRouter bo'sh javob qaytardi (" + models[i] + ")";
-        continue;
-      }
-
-      lastError =
+    if (!res.ok) {
+      throw new Error(
         (data && data.error && data.error.message) ||
-        "OpenRouter API xatosi (" + res.status + ")";
+          "OpenRouter API xatosi (" + res.status + ")"
+      );
     }
 
-    throw new Error(lastError || "OpenRouter javob qaytarmadi.");
+    var text =
+      data &&
+      data.choices &&
+      data.choices[0] &&
+      data.choices[0].message &&
+      data.choices[0].message.content;
+
+    if (text) return text.trim();
+    throw new Error("OpenRouter bo'sh javob qaytardi.");
   }
 
   window.askAI = async function (promptText) {
     var selEl = document.getElementById("activeAiSelect");
-    var provider = (selEl && selEl.value) || localStorage.getItem("arab_active_ai") || "cloudflare";
+    var provider = (selEl && selEl.value) || localStorage.getItem("arab_active_ai") || "gemini";
 
     var cfAccEl = document.getElementById("cfAccountId");
     var cfTokEl = document.getElementById("cfApiToken");
@@ -224,18 +208,8 @@
     var cohEl = document.getElementById("cohereKey");
     var orEl = document.getElementById("openrouterKey");
 
-    var cfAccountId = (
-      (cfAccEl && cfAccEl.value) ||
-      localStorage.getItem("cf_account_id") ||
-      localStorage.getItem("arab_cf_account") ||
-      ""
-    ).trim();
-    var cfApiToken = (
-      (cfTokEl && cfTokEl.value) ||
-      localStorage.getItem("cf_api_token") ||
-      localStorage.getItem("arab_cf_token") ||
-      ""
-    ).trim();
+    var cfAccountId = ((cfAccEl && cfAccEl.value) || localStorage.getItem("cf_account_id") || "").trim();
+    var cfApiToken = ((cfTokEl && cfTokEl.value) || localStorage.getItem("cf_api_token") || "").trim();
     var geminiKey = ((gemEl && gemEl.value) || localStorage.getItem("arab_key_gemini") || "").trim();
     var cohereKey = ((cohEl && cohEl.value) || localStorage.getItem("arab_key_cohere") || "").trim();
     var openrouterKey = ((orEl && orEl.value) || localStorage.getItem("arab_key_openrouter") || "").trim();
