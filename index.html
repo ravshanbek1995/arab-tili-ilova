@@ -6,164 +6,39 @@
   <title>Arab Tili — Shaxsiy O‘quv Ilovasi</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      display: flex;
-      min-height: 100vh;
-    }
-    aside {
-      width: 280px;
-      background: #ffffff;
-      border-right: 1px solid #e2e8f0;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .brand {
-      font-size: 20px;
-      font-weight: 800;
-      color: #0f766e;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
+    aside { width: 280px; background: #fff; border-right: 1px solid #e2e8f0; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+    .brand { font-size: 20px; font-weight: 800; color: #0f766e; margin-bottom: 4px; }
     .control-group { display: flex; flex-direction: column; gap: 4px; }
-    .control-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #64748b;
-      padding-left: 2px;
-    }
+    .control-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; }
     .select-action-row { display: flex; align-items: center; gap: 5px; }
-    .select-action-row select {
-      flex: 1;
-      min-width: 0;
-      padding: 8px 9px;
-      border-radius: 9px;
-      font-size: 13.5px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mini-btn {
-      width: 34px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 15px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      touch-action: manipulation;
-    }
+    .select-action-row select { flex: 1; min-width: 0; padding: 8px 9px; border-radius: 9px; font-size: 13.5px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; }
+    .mini-btn { width: 34px; height: 36px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .mini-btn.add { background: #0f766e; color: #fff; border-color: #0f766e; font-weight: 700; font-size: 18px; }
     .mini-btn.edit { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
     .mini-btn.del { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
-    }
-    .nav-item {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #334155;
-      cursor: pointer;
-      border: none;
-      background: transparent;
-      text-align: left;
-    }
-    .nav-item:hover { background: #f8fafc; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+    .nav-item { padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; color: #334155; cursor: pointer; border: none; background: transparent; text-align: left; }
     .nav-item.active { background: #dcfce7; color: #0f766e; font-weight: 700; }
     main { flex: 1; padding: 14px 18px; overflow-y: auto; }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 4px 14px;
-      border-bottom: 1px solid #e2e8f0;
-      margin-bottom: 14px;
-    }
-    .topbar h1 { margin: 0; font-size: 18px; color: #0f172a; }
-    .ai-badge {
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 14px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .ai-badge { background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .field-label { display: block; font-size: 13px; color: #475569; margin: 10px 0 4px; }
-    .field-input {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #ffffff;
-      color: #0f172a;
-    }
-    .btn-primary, .btn-secondary, .btn-danger, .btn-ghost {
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-    }
+    .field-input { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; color: #0f172a; }
+    .btn-primary, .btn-secondary, .btn-danger, .btn-ghost { border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-primary { background: #0f766e; color: #fff; }
     .btn-secondary { background: #0284c7; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-ghost { background: #e2e8f0; color: #334155; }
     .section-view { display: none; }
     .section-view.active { display: block; }
-    .custom-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
-    }
+    .custom-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
     .custom-modal-backdrop.open { display: flex; }
-    .custom-modal {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 18px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
-    }
+    .custom-modal { background: #fff; border-radius: 14px; padding: 18px; width: 100%; max-width: 380px; }
     .custom-modal h4 { margin: 0 0 10px; font-size: 16px; }
-    .custom-modal p { margin: 0 0 12px; font-size: 14px; color: #475569; line-height: 1.5; }
+    .custom-modal p { margin: 0 0 12px; font-size: 14px; color: #475569; }
     .custom-modal-err { color: #dc2626; font-size: 13px; margin-top: 6px; display: none; }
     .custom-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     @media (max-width: 720px) {
@@ -176,7 +51,6 @@
 <body>
   <aside>
     <div class="brand">📚 Arab Tili</div>
-
     <div class="control-group">
       <span class="control-label">Kitob</span>
       <div class="select-action-row">
@@ -186,7 +60,6 @@
         <button type="button" class="mini-btn del" id="delGlobalBookBtn">🗑️</button>
       </div>
     </div>
-
     <div class="control-group">
       <span class="control-label">Dars</span>
       <div class="select-action-row">
@@ -196,7 +69,6 @@
         <button type="button" class="mini-btn del" id="delGlobalLessonBtn">🗑️</button>
       </div>
     </div>
-
     <div class="nav-list">
       <button type="button" class="nav-item" data-tab="lugat">📖 1. Lug‘at</button>
       <button type="button" class="nav-item" data-tab="tarjima">🔄 2. Tarjima</button>
@@ -226,9 +98,7 @@
       <div class="card">
         <h3>🔄 2. Tarjima tekshiruvi</h3>
         <textarea id="transWorkText" rows="6" class="field-input" dir="auto" placeholder="Arabcha matn va o‘zbekcha tarjimangizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkTransBtn">AI bilan tarjimani tekshirish</button>
-        </div>
+        <div style="margin-top:10px;"><button type="button" class="btn-primary" id="checkTransBtn">AI bilan tarjimani tekshirish</button></div>
         <div id="transFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
       </div>
     </div>
@@ -237,9 +107,7 @@
       <div class="card">
         <h3>✏️ 3. Mashqlar</h3>
         <textarea id="exWorkText" rows="6" class="field-input" dir="auto" placeholder="Mashq matni va javoblaringizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkExBtn">AI bilan tekshirish</button>
-        </div>
+        <div style="margin-top:10px;"><button type="button" class="btn-primary" id="checkExBtn">AI bilan tekshirish</button></div>
         <div id="exFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
       </div>
     </div>
@@ -255,9 +123,7 @@
       <div class="card">
         <h3>🎙️ 5. Gapirish (Savol-javob)</h3>
         <textarea id="speakWorkText" rows="5" class="field-input" dir="auto" placeholder="Arabcha javobingizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkSpeakBtn">AI bilan suhbatni tekshirish</button>
-        </div>
+        <div style="margin-top:10px;"><button type="button" class="btn-primary" id="checkSpeakBtn">AI bilan suhbatni tekshirish</button></div>
         <div id="speakFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
       </div>
     </div>
@@ -266,9 +132,7 @@
       <div class="card">
         <h3>✍️ 6. Kitaba (Yozish)</h3>
         <textarea id="writeWorkText" rows="6" class="field-input" dir="auto" placeholder="Arabcha insho yoki gaplaringizni yozing..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkWriteBtn">AI bilan imlo va harakatni tekshirish</button>
-        </div>
+        <div style="margin-top:10px;"><button type="button" class="btn-primary" id="checkWriteBtn">AI bilan imlo va harakatni tekshirish</button></div>
         <div id="writeFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
       </div>
     </div>
@@ -277,17 +141,14 @@
       <div class="card">
         <h3>📐 7. Grammatika (Nahv va Sarf)</h3>
         <textarea id="gramWorkText" rows="5" class="field-input" dir="auto" placeholder="Tahlil qilinadigan arabcha gapni kiriting..."></textarea>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-primary" id="checkGramBtn">AI bilan e’rob va sarf tahlili</button>
-        </div>
+        <div style="margin-top:10px;"><button type="button" class="btn-primary" id="checkGramBtn">AI bilan e’rob va sarf tahlili</button></div>
         <div id="gramFeedback" style="margin-top:10px;white-space:pre-wrap;line-height:1.7;"></div>
       </div>
     </div>
 
     <div id="sec-sozlamalar" class="section-view active">
-      <div class="card" id="aiSettingsCard">
+      <div class="card">
         <h3 style="margin-top:0;">Bepul AI ulanishlari</h3>
-
         <label class="field-label">Faol AI tanlash:</label>
         <select id="activeAiSelect" class="field-input">
           <option value="cloudflare">Cloudflare AI</option>
@@ -295,22 +156,16 @@
           <option value="cohere">Cohere AI</option>
           <option value="openrouter">OpenRouter AI</option>
         </select>
-
         <label class="field-label">Cloudflare Account ID:</label>
         <input type="text" id="cfAccountId" class="field-input" placeholder="Cloudflare Account ID..." />
-
         <label class="field-label">Cloudflare API Token:</label>
         <input type="password" id="cfApiToken" class="field-input" placeholder="Cloudflare API Token..." />
-
         <label class="field-label">Gemini API kalit:</label>
         <input type="password" id="geminiKey" class="field-input" placeholder="AIza..." />
-
         <label class="field-label">Cohere API kalit:</label>
         <input type="password" id="cohereKey" class="field-input" placeholder="Cohere API key..." />
-
         <label class="field-label">OpenRouter API kalit:</label>
         <input type="password" id="openrouterKey" class="field-input" placeholder="sk-or-v1-..." />
-
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
           <button type="button" class="btn-primary" id="saveKeysBtn">Saqlash</button>
           <button type="button" class="btn-secondary" id="testAiBtn">AI ni tekshirish</button>
@@ -333,168 +188,6 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      function getStoredKey(names, fallback) {
-        for (var i = 0; i < names.length; i++) {
-          var v = localStorage.getItem(names[i]);
-          if (v && v.trim()) return v.trim();
-        }
-        return fallback || '';
-      }
-
-      var AI_LABELS = {
-        cloudflare: 'AI: Cloudflare AI',
-        gemini: 'AI: Gemini AI',
-        cohere: 'AI: Cohere AI',
-        openrouter: 'AI: OpenRouter AI'
-      };
-
-      function updateBadge(p) {
-        var b = document.getElementById('aiStatusBadge');
-        if (b) b.textContent = AI_LABELS[p] || ('AI: ' + p);
-      }
-
-      function showBox(el, text, isErr) {
-        if (!el) return;
-        el.style.display = 'block';
-        el.textContent = text;
-        if (isErr) {
-          el.style.background = '#fef2f2';
-          el.style.color = '#dc2626';
-          el.style.border = '1px solid #fecaca';
-        } else {
-          el.style.background = '#f0fdf4';
-          el.style.color = '#15803d';
-          el.style.border = '1px solid #bbf7d0';
-        }
-      }
-
-      // 1. AI funksiyalari
-      window.askAI = async function (promptText) {
-        var provider = document.getElementById('activeAiSelect').value || 'cloudflare';
-        var cfId = document.getElementById('cfAccountId').value.trim();
-        var cfTok = document.getElementById('cfApiToken').value.trim();
-        var gemKey = document.getElementById('geminiKey').value.trim();
-        var cohKey = document.getElementById('cohereKey').value.trim();
-        var orKey = document.getElementById('openrouterKey').value.trim();
-
-        if (provider === 'cloudflare') {
-          if (!cfId || !cfTok) throw new Error('Cloudflare Account ID va API Token kiriting!');
-          var cfRes = await fetch('/api/cloudflare', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              accountId: cfId,
-              account_id: cfId,
-              cfAccountId: cfId,
-              cfAccount: cfId,
-              account: cfId,
-              apiToken: cfTok,
-              api_token: cfTok,
-              cfApiToken: cfTok,
-              cfToken: cfTok,
-              token: cfTok,
-              prompt: promptText,
-              text: promptText,
-              messages: [{ role: 'user', content: promptText }]
-            })
-          });
-          var cfRaw = await cfRes.text();
-          var cfData = {};
-          try { cfData = JSON.parse(cfRaw); } catch (e) {
-            if (!cfRes.ok) throw new Error('Cloudflare xato (' + cfRes.status + '): ' + cfRaw);
-            return cfRaw.trim();
-          }
-          if (!cfRes.ok || cfData.success === false) {
-            throw new Error(cfData.error || cfData.message || 'Cloudflare API xatosi (' + cfRes.status + ')');
-          }
-          var cfReply = cfData.reply || cfData.response || cfData.text ||
-            (cfData.result && (cfData.result.response || cfData.result.text));
-          if (cfReply) return String(cfReply).trim();
-          throw new Error('Cloudflare javob qaytarmadi.');
-        }
-
-        if (provider === 'gemini') {
-          if (!gemKey) throw new Error('Gemini API kalitini kiriting!');
-          var gModels = ['gemini-2.5-flash', 'gemini-3.8-flash'];
-          var gErr = '';
-          for (var i = 0; i < gModels.length; i++) {
-            var gRes = await fetch(
-              'https://generativelanguage.googleapis.com/v1beta/models/' + gModels[i] + ':generateContent?key=' + encodeURIComponent(gemKey),
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-              }
-            );
-            var gData = await gRes.json().catch(function () { return {}; });
-            if (gRes.ok && gData.candidates && gData.candidates[0]) {
-              return gData.candidates[0].content.parts[0].text.trim();
-            }
-            gErr = (gData.error && gData.error.message) || ('Gemini xato (' + gRes.status + ')');
-          }
-          throw new Error(gErr);
-        }
-
-        if (provider === 'cohere') {
-          if (!cohKey) throw new Error('Cohere API kalitini kiriting!');
-          var cRes = await fetch('https://api.cohere.com/v2/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cohKey },
-            body: JSON.stringify({
-              model: 'command-a-03-2025',
-              messages: [{ role: 'user', content: promptText }]
-            })
-          });
-          var cData = await cRes.json().catch(function () { return {}; });
-          if (!cRes.ok) throw new Error(cData.message || 'Cohere API xatosi (' + cRes.status + ')');
-          return cData.message.content[0].text.trim();
-        }
-
-        if (provider === 'openrouter') {
-          if (!orKey) throw new Error('OpenRouter API kalitini kiriting!');
-          var orModels = ['google/gemma-3-27b-it:free', 'meta-llama/llama-3.3-70b-instruct:free', 'openrouter/free'];
-          var orErr = '';
-          for (var j = 0; j < orModels.length; j++) {
-            var oRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + orKey },
-              body: JSON.stringify({
-                model: orModels[j],
-                messages: [{ role: 'user', content: promptText }]
-              })
-            });
-            var oData = await oRes.json().catch(function () { return {}; });
-            if (oRes.ok && oData.choices && oData.choices[0] && oData.choices[0].message) {
-              var msg = oData.choices[0].message;
-              var txt = (msg.content || msg.reasoning || '').trim();
-              if (txt) return txt;
-              orErr = 'OpenRouter bo‘sh javob qaytardi.';
-              continue;
-            }
-            orErr = (oData.error && oData.error.message) || ('OpenRouter xato (' + oRes.status + ')');
-          }
-          throw new Error(orErr);
-        }
-
-        throw new Error('AI tanlanmagan.');
-      };
-
-      // 2. Saqlangan kalitlarni tiklash
-      var savedAi = getStoredKey(['arab_active_ai'], 'cloudflare');
-      var selAi = document.getElementById('activeAiSelect');
-      if (selAi.querySelector('option[value="' + savedAi + '"]')) selAi.value = savedAi;
-      updateBadge(selAi.value);
-
-      document.getElementById('cfAccountId').value = getStoredKey(['cf_account_id', 'arab_cf_account'], 'e99cebbde4f53e5e1c626b185c06fea8');
-      document.getElementById('cfApiToken').value = getStoredKey(['cf_api_token', 'arab_cf_token'], '');
-      document.getElementById('geminiKey').value = getStoredKey(['arab_key_gemini'], '');
-      document.getElementById('cohereKey').value = getStoredKey(['arab_key_cohere'], '');
-      document.getElementById('openrouterKey').value = getStoredKey(['arab_key_openrouter'], '');
-
-      selAi.onchange = function () { updateBadge(selAi.value); };
-
-      document.getElementById('saveKeysBtn').onclick = function () {
-        var aiVal = selAi.value;
-     
+  <script src="app.js?v=25"></script>
+</body>
+</html>
